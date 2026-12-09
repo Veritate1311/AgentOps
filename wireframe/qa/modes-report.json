@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "checks": [
+    "Legacy saved demo records are migrated without deletion",
+    "Mode switch visible before sign-in",
+    "Normal mode initializes every product collection empty",
+    "Normal mode has no prefilled personal identity",
+    "Normal onboarding displays first-workspace empty state",
+    "Normal dashboard zero-state offers setup actions",
+    "Normal notifications show real empty state",
+    "19 product routes render with genuine empty collections",
+    "User can create agent from scratch with own model",
+    "Switching back restores populated demo data without Normal records",
+    "Normal records and identity survive round trip",
+    "Selected mode and user-created data survive reload",
+    "Normal mode refuses sample-data backup import",
+    "Normal mode restores its own backup without sample records",
+    "Unsaved edits require confirmation before mode switch",
+    "Clear Normal mode removes only its records",
+    "Clearing Normal mode preserves edits made in Demo mode",
+    "In-flight simulation cannot leak into another mode",
+    "Mode selector remains visible and mobile has no document overflow",
+    "No browser runtime exceptions"
+  ],
+  "errors": [],
+  "verifiedAt": "2026-11-21T11:43:41.246Z"
+}

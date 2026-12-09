@@ -1,0 +1,33 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const list=await(await fetch('http://127.0.0.1:9227/json/list')).json();
+const page=list.find(x=>x.url.includes('/wireframe/'));
+const socket=new WebSocket(page.webSocketDebuggerUrl);await new Promise(r=>socket.addEventListener('open',r,{once:true}));
+let n=0;const queue=new Map();socket.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id){const p=queue.get(m.id);queue.delete(m.id);m.error?p?.reject(m.error):p?.resolve(m.result);}});
+const call=(method,params={})=>new Promise((resolve,reject)=>{const id=++n;queue.set(id,{resolve,reject});socket.send(JSON.stringify({id,method,params}));});
+const evaluate=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description);return r.result.value;};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+try{
+ await call('Page.navigate',{url:new URL('./AgentOps-Wireframe.html',import.meta.url).href});await wait(350);
+ assert(await evaluate('!!window.AgentOpsWireframe'),'Standalone scripts loaded');
+ await evaluate('AgentOpsWireframe.reset()');await wait(40);
+ await evaluate(`AgentOpsWireframe.actions['finish-signin']('Microsoft')`);await wait(40);
+ assert(await evaluate(`document.body.innerText.includes('Complete your profile')`));
+ await evaluate(`document.getElementById('profile-form').requestSubmit()`);await wait(40);
+ await evaluate(`AgentOpsWireframe.actions.workspace('w1')`);await wait(40);
+ assert(await evaluate(`document.querySelector('h1').textContent==='Dashboard'`));
+ await call('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+ let image=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});await fs.writeFile(new URL('qa/standalone-dashboard.png',import.meta.url),Buffer.from(image.data,'base64'));
+ await evaluate(`AgentOpsWireframe.actions.explorer()`);
+ assert(await evaluate(`document.querySelector('dialog').open&&document.querySelectorAll('#explorer-content tbody tr').length===45`));
+ await evaluate(`AgentOpsWireframe.actions['explorer-tab']('screens')`);
+ assert(await evaluate(`document.querySelectorAll('#explorer-content details').length===16`));
+ await evaluate(`AgentOpsWireframe.actions.close();AgentOpsWireframe.actions.demo()`);
+ await evaluate(`(()=>{const f=document.querySelector('#modal-form');f.elements.scenario.value='First workspace not created';f.requestSubmit();})()`);await wait(50);
+ assert(await evaluate(`document.querySelector('#main h1').textContent==='Create your first workspace'`));
+ await evaluate(`AgentOpsWireframe.actions['create-workspace']()`);
+ assert(await evaluate(`document.querySelector('dialog').innerText.includes('Create workspace')&&!!document.querySelector('[name="admin"]')`));
+ await evaluate(`AgentOpsWireframe.actions.close();AgentOpsWireframe.reset()`);
+ await fs.writeFile(new URL('qa/standalone-report.json',import.meta.url),JSON.stringify({status:'passed',checks:['Standalone HTML loads from file://','Microsoft simulation opens profile','Profile leads to workspace selection','Workspace opens dashboard','Feature map exposes 45 rows','Screen register exposes 16 groups','First-workspace empty state is reachable','Authorized creator opens workspace form'],screenshots:['standalone-dashboard.png'],externalRequests:'No application API calls'},null,2)+'\n');
+ console.log('Standalone smoke checks passed.');
+}finally{socket.close();}

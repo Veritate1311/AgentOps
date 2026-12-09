@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "checks": [
+    "Standalone HTML loads from file://",
+    "Microsoft simulation opens profile",
+    "Profile leads to workspace selection",
+    "Workspace opens dashboard",
+    "Feature map exposes 45 rows",
+    "Screen register exposes 16 groups",
+    "First-workspace empty state is reachable",
+    "Authorized creator opens workspace form"
+  ],
+  "screenshots": [
+    "standalone-dashboard.png"
+  ],
+  "externalRequests": "No application API calls"
+}

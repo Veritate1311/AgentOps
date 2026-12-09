@@ -1,0 +1,86 @@
+AGENTOPS — CLICKABLE PRODUCT WIREFRAME, ITERATION 1
+
+OPEN
+Run from the project root:
+  python3 wireframe/start.py --open
+Or choose the starting dataset without a switch on sign-in:
+  python3 wireframe/start.py --mode normal --open
+  python3 wireframe/start.py --mode demo --open
+Open http://127.0.0.1:8080/index.html if the browser does not open.
+Stop with Ctrl+C. Use --port 8081 if port 8080 is occupied.
+Local HTTP and file:// storage are separate browser origins: use a mode-matching
+backup to transfer existing records if needed. No dependencies are required.
+
+Double-click AgentOps-Wireframe.html in Chrome or Safari.
+The file is self-contained; no installation, terminal, server or internet is needed.
+The editable source is index.html + styles.css + seed.js + scope.js + app.js.
+
+TWO SEPARATE MODES
+Use the Wireframe mode selector in the signed-in application top bar.
+The sign-in page shows neither identity details nor prototype mode controls.
+- Demo mode starts with sample workspaces, agents and activity.
+- Normal mode starts without product records or a prefilled personal identity.
+  Enter a local test identity, create a workspace, register a model reference,
+  and create your first agent. Optional tools, knowledge and budgets start empty.
+  The prototype admin is preassigned for setup; real sign-in remains simulated.
+Each mode remembers its own records and identity. Switching does not merge data.
+Reset clears only the current mode, with confirmation. Normal backups can only
+be restored in Normal mode; sample backups stay in Demo mode.
+
+FIRST WALKTHROUGH
+1. Choose Continue with Microsoft or Google, then Continue as demo user.
+2. Complete the profile and open Engineering.
+3. Explore the approved dashboard, agent cards and native-agent configuration.
+4. Send a Playground message. The same run appears in Runs and Audit.
+5. Open Evaluations to compare candidates, datasets and evaluator provenance.
+6. Use Deployments > Actions for guided promotion, rollback and disable review.
+7. Inspect tool schemas, manage grants, discover MCP tools, or add sources/documents.
+8. Explore Governance, Cost & Usage, Audit and profile-menu Settings.
+
+DEMO CONTROLS
+The bottom-right Demo controls button is a prototype-review utility.
+- Change role: Platform admin, Workspace admin, Agent developer, Approver, Viewer.
+- Change actor to inspect independent approval and self-approval denial.
+- Preview loading, empty, error, denied and success states.
+- Reset the current mode to start again without affecting the other mode.
+Role switching here is NOT a proposed production self-service permission feature.
+
+WORKSPACE CREATION
+Open Demo controls, choose Platform admin, then Settings > Workspaces > Create workspace.
+Ordinary membership never grants platform administration automatically.
+New workspaces begin with isolated empty agent/run/resource records.
+
+CONNECTED DEMO JOURNEYS
+- Save draft > catalog > Playground > run > trace > audit.
+- Create candidate > evaluation > release > deployment review > rollback.
+- Sensitive tool proposal > independent reviewer > exact-action decision > run outcome.
+- Add source > upload metadata > reindex > retrieval/citation inspection.
+- Register tool > grant > discover MCP descriptors > scoped grants.
+- Budget exhaustion > blocked new controlled run > audit evidence.
+- BYO registration > explicit coverage > unsupported-action explanation where applicable.
+- Invitation > simulated acceptance > assigned workspace membership.
+
+REVIEW AND COVERAGE
+Screen & feature map contains the 45-feature inventory, full screen register,
+journey checklist and links to the selected image references in this project.
+The 168 named register entries include pages, tabs, dialogs and states. They are
+not 168 independently implemented, individually approved pages. Several entries
+share a reusable view; advanced contracts include explanation/review simulations.
+
+BOUNDARIES
+This is frontend demo state only. All data and decisions are local simulations.
+No real sign-in, AI inference, knowledge indexing, email, API endpoint, payment,
+cloud service, deployment or infrastructure provisioning occurs.
+No production security or enforcement guarantee can be inferred from this UI.
+New Cost/Audit/Settings and supporting interactions remain PROPOSED for review.
+Existing owner-selected main layouts and palette remain selected.
+Production engineering, technology, costs and architecture are not approved by this prototype.
+
+STORAGE
+Demo state is persisted in browser localStorage. A browser can restrict storage
+for local files; in that case the current session still works. Reset and backup
+controls are available. Never enter actual secrets or personal operational data.
+
+VERIFICATION
+See qa/report.json for actual local Chrome browser checks and limitations.
+verify.mjs is a dependency-free CDP browser test; it does not install anything.
