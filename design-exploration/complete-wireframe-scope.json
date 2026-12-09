@@ -1,0 +1,110 @@
+{
+  "status": "PROPOSED — complete wireframe scope, not design approval or production authorization",
+  "purpose": "Connect selected main-screen designs and identify all supporting views for full-product wireframe review.",
+  "format": "Awaiting owner preference: browser wireframes, PNG boards, or editable Figma",
+  "baseline": "Full 45-feature inventory and R1–R10; twelve functional navigation areas; nine agent-detail tabs",
+  "navigation": ["Dashboard", "Agents", "Playground", "Runs", "Evaluations", "Deployments", "Tools & Integrations", "Knowledge", "Governance", "Cost & Usage", "Audit", "Administration via profile settings"],
+  "agentTabs": ["Overview", "Configuration", "Playground", "Versions", "Deployments", "Runs", "Evaluations", "Governance", "Usage"],
+  "groups": [
+    {
+      "area": "Authentication and access",
+      "release": "R1",
+      "views": ["Microsoft/Google sign-in", "Provider handoff simulation", "Authentication failure/cancel", "Complete profile", "Choose workspace", "No workspace memberships", "Request access", "Access pending", "Access denied", "Invitation acceptance", "Session expired"],
+      "note": "Provider authentication only; no separately approved password/OTP account flow."
+    },
+    {
+      "area": "Workspace setup",
+      "release": "R1",
+      "views": ["No workspaces yet for authorized creator", "Create workspace", "Workspace created", "Optional member invitations", "Workspace switcher", "Environment switcher"],
+      "note": "Creation permission preassigned; first login never self-grants platform administration."
+    },
+    {
+      "area": "Dashboard and shell",
+      "release": "R1 shell, expanded across releases",
+      "views": ["Dashboard", "Notifications panel", "Profile menu", "Role-scoped navigation", "Dashboard without activity"]
+    },
+    {
+      "area": "Agent registry and builder",
+      "release": "R2",
+      "views": ["Agent catalog cards", "Create: Basics", "Create: Instructions and model", "Create: Tools and knowledge", "Create: Policies and limits", "Draft save confirmation", "Template selection", "Clone agent", "Manifest import and validation", "Manifest export", "Archive confirmation", "Search without results"]
+    },
+    {
+      "area": "Agent detail",
+      "release": "R2–R10 progressively",
+      "views": ["Overview", "Configuration", "Playground", "Versions", "Deployments", "Runs", "Evaluations", "Governance", "Usage", "Version comparison", "Candidate creation", "Configuration change history", "BYO coverage variants"],
+      "note": "Agent-level tabs reuse global views with agent filters; not separate feature implementations."
+    },
+    {
+      "area": "Playground and runtime controls",
+      "release": "R3 onward",
+      "views": ["Playground conversation with inspector", "New session", "Agent/version selection", "Streaming response", "Tool activity and citations", "Waiting for approval", "Cancel test confirmation", "Timeout/failure", "Session history", "Trigger and schedule configuration", "Subagent execution inspection"],
+      "note": "Advanced triggers and subagents remain full scope; exact release allocation is open."
+    },
+    {
+      "area": "Runs and observability",
+      "release": "R3–R4 onward",
+      "views": ["Runs with inspector", "Run detail", "Trace and span detail", "Session detail", "Input/output with redaction", "Policy/tool/retrieval events", "Usage breakdown", "Partial telemetry", "Export review", "Permission-controlled replay review", "Alert detail"]
+    },
+    {
+      "area": "Evaluations",
+      "release": "R7",
+      "views": ["Experiment comparison with setup inspector", "Evaluation history", "New evaluation", "Dataset registry", "Dataset and case editor", "Dataset version history", "Evaluator registry/configuration", "Evaluation progress", "Case result and human annotation", "Failed cases", "Evaluation report", "Quality threshold configuration", "Production sample review"]
+    },
+    {
+      "area": "Deployments",
+      "release": "R7 onward",
+      "views": ["Deployment overview and actions menu", "New deployment: release selection", "New deployment: target review", "New deployment: confirmation/request approval", "Deployment detail and health", "Release registry/detail", "Promotion requests", "Promotion review", "Rollback review/confirmation", "Disable confirmation", "History", "Drift/failure", "Independent hosting coverage", "Gradual/scheduled rollout"],
+      "note": "Menu-driven actions lead to explicit review; no single-click consequential operations."
+    },
+    {
+      "area": "Tools and integrations",
+      "release": "R5 and R9",
+      "views": ["Tool catalog and selected detail", "Register built-in/HTTP/read-only database tool", "Tool schema and versions", "Tool configuration", "Workspace/agent grants", "Tool activity", "Health and failure detail", "MCP connection registry", "Connect MCP server", "Credential-reference selection", "MCP discovery and grant mapping", "Connection/tool changes", "Disconnect confirmation"]
+    },
+    {
+      "area": "Knowledge",
+      "release": "R6 onward",
+      "views": ["Sources with inspector", "Add source", "Upload documents", "Source access review", "Documents list/detail", "Document/source versions", "Ingestion jobs and errors", "Reindex review/progress", "Retrieval testing", "Retrieval result/citation provenance", "Freshness review", "Deletion review"]
+    },
+    {
+      "area": "Governance",
+      "release": "R5 onward",
+      "views": ["Approval ledger and exact-action review", "Authorized independent reviewer decision", "Requester cannot decide", "Approval expiry/replay/changed-input states", "Policies registry/editor/version history", "Effective policy scopes", "Violations detail", "Emergency controls and confirmation", "Override record"]
+    },
+    {
+      "area": "Cost and usage",
+      "release": "R8 onward",
+      "views": ["Usage overview", "Agent/model/tool/user breakdown", "Run cost detail", "Pricing catalog and provenance", "Budgets list/editor", "Alert threshold configuration", "Budget exhaustion", "Enforcement coverage", "Anomaly/forecast detail", "Routing/cache policies", "Showback/chargeback report"]
+    },
+    {
+      "area": "Audit",
+      "release": "R1 baseline, expanded through R10",
+      "views": ["Audit search and filters", "Audit event detail", "Related decision/change evidence", "Audit export review"]
+    },
+    {
+      "area": "Profile settings and administration",
+      "release": "R1 baseline, expanded through R10",
+      "views": ["My profile", "Notification settings", "Workspace settings", "Members and role assignments", "Pending invitations", "Service accounts and scoped credentials", "Model catalog", "Environment settings", "Feature flags", "System health", "Queue/dependency detail", "Retention/deletion settings", "Backup/restore evidence", "Runbooks", "Infrastructure cost visibility"],
+      "note": "Workspace administration and platform administration differ by permission; no separate global Admin navigation item."
+    },
+    {
+      "area": "BYO integration",
+      "release": "R10",
+      "views": ["Register BYO agent", "Integration-mode selection", "Endpoint/SDK/OpenAPI/container/webhook contract", "Capability coverage review", "Connection/health verification", "External telemetry and reported usage", "Compatible evaluation setup", "Unsupported action explanation"],
+      "note": "Accessible through Agents; no universal claims of policy or deployment enforcement."
+    }
+  ],
+  "sharedStates": ["Loading", "Empty", "Validation error", "Operation failed with recovery action", "Permission denied", "Success", "Unsaved changes", "Confirmation", "Partial/unavailable data"],
+  "roleContexts": ["Platform admin", "Workspace admin", "Agent developer", "Approver", "Viewer/operator", "Service account through API coverage"],
+  "journeys": [
+    "Sign in → profile → workspace access → dashboard",
+    "Authorized workspace creation → assign administrator → optional invitations → dashboard",
+    "Catalog → native configuration → save draft → Playground → inspect run",
+    "Candidate version → dataset evaluation → authorized release/promotion → deployment → rollback review",
+    "Sensitive tool proposal → exact-action review → independent approval/rejection → controlled run outcome",
+    "Knowledge source → ACL review → ingestion → agent binding → retrieval/citations",
+    "Usage → budget threshold → warning/block → audit evidence",
+    "BYO registration → coverage declaration → supported telemetry/evaluation"
+  ],
+  "approvalBoundary": "Existing image selections stay selected; new views and interaction behavior remain proposed. A complete working prototype is not implied by this scope register."
+}

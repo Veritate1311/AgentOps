@@ -1,0 +1,7 @@
+{
+  "status": "selected by engineering owner",
+  "reference": "a-balanced-overview.png",
+  "evidence": "Owner said 'this looks good lets move to next screens' and attached the balanced overview image.",
+  "preserve": ["Approved palette", "Left sidebar", "Workspace and environment selectors", "Notifications", "Profile-menu administrative access"],
+  "limits": "Visual selection only; does not approve architecture, production implementation, or new capabilities."
+}

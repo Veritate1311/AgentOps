@@ -1,0 +1,83 @@
+<div id="agentops-palettes">
+<style>
+#agentops-palettes{font-family:Inter,ui-sans-serif,system-ui,sans-serif;display:grid;gap:28px}
+#agentops-palettes *{box-sizing:border-box}
+#agentops-palettes .proposal{--bg:#F5F3EC;--side:#E9E6DB;--surface:#FBF9F3;--text:#303A33;--muted:#59645C;--accent:#46634F;--border:#D4D6C9;--control:#7F897A;--success:#326447;--success-bg:#E5EDE3;--warning:#80551D;--warning-bg:#F3E8CF;--error:#9A4940;--error-bg:#F4E3DD;--info:#45637C;--info-bg:#E4EBF0;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+#agentops-palettes .clay{--bg:#F5EFE7;--side:#E9DED0;--surface:#FBF6EF;--text:#40352F;--muted:#6C5C50;--accent:#8A503A;--border:#D9CABC;--control:#9B8573;--success:#456445;--success-bg:#E8EDDF;--warning:#80551D;--warning-bg:#F2E4CC;--error:#A04440;--error-bg:#F4E1DC;--info:#4B627B;--info-bg:#E5EAF0}
+#agentops-palettes .slate{--bg:#F2F1EC;--side:#E5E5DE;--surface:#F9F8F2;--text:#343B40;--muted:#5A656C;--accent:#506778;--border:#CFD4D0;--control:#7C898C;--success:#3E6858;--success-bg:#E2ECE4;--warning:#7D5C24;--warning-bg:#F0E7D3;--error:#994A46;--error-bg:#F1E1DD;--info:#466781;--info-bg:#E2EAF0}
+#agentops-palettes header{padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+#agentops-palettes h2{font-size:20px;font-weight:600;margin:0}
+#agentops-palettes .eyebrow{font-size:11px;letter-spacing:1px;color:var(--muted);margin-bottom:5px}
+#agentops-palettes .tag{font-size:12px;color:var(--muted);border:1px solid var(--control);border-radius:20px;padding:5px 10px}
+#agentops-palettes .sample{display:grid;grid-template-columns:175px minmax(0,1fr)}
+#agentops-palettes aside{background:var(--side);padding:20px 14px;display:flex;flex-direction:column;gap:8px;border-right:1px solid var(--border)}
+#agentops-palettes .brand{font-size:16px;font-weight:600;padding:0 10px 16px}
+#agentops-palettes .navitem{padding:9px 10px;font-size:13px;color:var(--muted);display:flex;gap:9px;align-items:center;border-radius:6px}
+#agentops-palettes .selected{background:var(--accent);color:var(--surface)}
+#agentops-palettes .profile{margin-top:auto;padding:24px 10px 0;font-size:12px;color:var(--muted)}
+#agentops-palettes .profile strong{display:block;color:var(--text);font-size:13px;font-weight:500;margin-bottom:3px}
+#agentops-palettes main{min-width:0;padding:20px 24px}
+#agentops-palettes .topline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding-bottom:20px}
+#agentops-palettes .topline span{display:flex;align-items:center;gap:6px}
+#agentops-palettes .heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+#agentops-palettes h3{font-size:20px;font-weight:600;margin:0 0 5px}
+#agentops-palettes .small{font-size:12px;color:var(--muted)}
+#agentops-palettes .action{display:inline-flex;align-items:center;gap:7px;background:var(--accent);color:var(--surface);padding:10px 13px;border-radius:6px;font-size:13px}
+#agentops-palettes .search{border:1px solid var(--control);background:var(--surface);color:var(--muted);padding:10px 12px;border-radius:6px;font-size:13px;display:flex;align-items:center;gap:8px;margin-bottom:16px}
+#agentops-palettes .tablewrap{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+#agentops-palettes table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+#agentops-palettes th{font-size:11px;font-weight:500;color:var(--muted)}
+#agentops-palettes td,#agentops-palettes th{padding:12px 14px;border-bottom:1px solid var(--border)}
+#agentops-palettes tr:last-child td{border-bottom:0}
+#agentops-palettes .state{display:inline-block;font-size:12px;padding:4px 8px;border-radius:5px;white-space:nowrap}
+#agentops-palettes .ok{color:var(--success);background:var(--success-bg)}
+#agentops-palettes .warn{color:var(--warning);background:var(--warning-bg)}
+#agentops-palettes .bad{color:var(--error);background:var(--error-bg)}
+#agentops-palettes .info{color:var(--info);background:var(--info-bg)}
+#agentops-palettes .statuses{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#agentops-palettes .tokens{padding:20px 24px;border-top:1px solid var(--border)}
+#agentops-palettes .swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 18px;margin-top:12px}
+#agentops-palettes .swatch{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:center}
+#agentops-palettes .chip{height:24px;width:24px;border:1px solid var(--control);border-radius:5px;background:var(--swatch)}
+#agentops-palettes .swatch label{display:block;font-size:11px;color:var(--muted)}
+#agentops-palettes code{font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px;color:var(--text)}
+#agentops-palettes .statusvalues{margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;font-size:12px}
+#agentops-palettes .statusvalues>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#agentops-palettes .check{margin-top:15px;font-size:12px;color:var(--muted)}
+#agentops-palettes [data-lucide]{width:15px;height:15px;flex-shrink:0}
+@media(max-width:650px){#agentops-palettes .sample{grid-template-columns:1fr}#agentops-palettes aside{display:none}#agentops-palettes main{padding:16px}#agentops-palettes header,#agentops-palettes .tokens{padding:16px}#agentops-palettes .swatches{grid-template-columns:repeat(2,minmax(0,1fr))}#agentops-palettes .statusvalues{grid-template-columns:1fr}#agentops-palettes td,#agentops-palettes th{padding:10px 8px}#agentops-palettes .kind{display:none}}
+</style>
+<section class="proposal" aria-label="Proposed Ivory and Sage palette">
+ <header><div><div class="eyebrow">PALETTE A · PROPOSED</div><h2>Ivory &amp; Sage</h2></div><span class="tag">Warm neutral · botanical accent</span></header>
+ <div class="sample" aria-label="Illustrative AgentOps sample, not an approved screen">
+  <aside><div class="brand">AgentOps</div><div class="navitem"><i data-lucide="layout-dashboard" aria-hidden="true"></i>Dashboard</div><div class="navitem selected"><i data-lucide="bot" aria-hidden="true"></i>Agents</div><div class="navitem"><i data-lucide="activity" aria-hidden="true"></i>Runs</div><div class="navitem"><i data-lucide="shield-check" aria-hidden="true"></i>Governance</div><div class="profile"><strong>Vasu Singh ···</strong>Workspace admin</div></aside>
+  <main><div class="topline"><span>Engineering / Sandbox</span><span><i data-lucide="bell" aria-hidden="true"></i>Sample interface · dummy data</span></div><div class="heading"><div><h3>Agents</h3><div class="small">Manage configurations, versions and releases.</div></div><span class="action"><i data-lucide="plus" aria-hidden="true"></i>Create agent</span></div><div class="search"><i data-lucide="search" aria-hidden="true"></i>Search agents</div><div class="tablewrap"><table><thead><tr><th>Agent</th><th class="kind">Type</th><th>Status</th></tr></thead><tbody><tr><td>Knowledge assistant</td><td class="kind">Native</td><td><span class="state ok">● Active</span></td></tr><tr><td>Support triage</td><td class="kind">Native</td><td><span class="state warn">◷ Review pending</span></td></tr><tr><td>Research assistant</td><td class="kind">BYO</td><td><span class="state info">○ Observed only</span></td></tr></tbody></table></div><div class="statuses"><span class="state bad">! Access denied</span><span class="state info">i Draft saved</span></div></main>
+ </div>
+ <div class="tokens"><div class="small">Exact proposed tokens</div><div class="swatches">
+  <div class="swatch"><span class="chip" style="--swatch:#F5F3EC"></span><div><label>Background</label><code>#F5F3EC</code></div></div><div class="swatch"><span class="chip" style="--swatch:#E9E6DB"></span><div><label>Sidebar</label><code>#E9E6DB</code></div></div><div class="swatch"><span class="chip" style="--swatch:#FBF9F3"></span><div><label>Cards / top bar</label><code>#FBF9F3</code></div></div><div class="swatch"><span class="chip" style="--swatch:#303A33"></span><div><label>Primary text</label><code>#303A33</code></div></div>
+  <div class="swatch"><span class="chip" style="--swatch:#59645C"></span><div><label>Secondary text</label><code>#59645C</code></div></div><div class="swatch"><span class="chip" style="--swatch:#46634F"></span><div><label>Accent / focus</label><code>#46634F</code></div></div><div class="swatch"><span class="chip" style="--swatch:#D4D6C9"></span><div><label>Surface borders</label><code>#D4D6C9</code></div></div><div class="swatch"><span class="chip" style="--swatch:#7F897A"></span><div><label>Control borders</label><code>#7F897A</code></div></div>
+ </div><div class="statusvalues"><div><span class="state ok">Success</span><code>#326447 / #E5EDE3</code></div><div><span class="state warn">Warning</span><code>#80551D / #F3E8CF</code></div><div><span class="state bad">Error</span><code>#9A4940 / #F4E3DD</code></div><div><span class="state info">Information</span><code>#45637C / #E4EBF0</code></div></div><div class="check">Status values: text / fill · Button text: #FBF9F3 · Text/card 11.21:1 · Secondary/card 5.86:1 · Button 6.32:1</div></div>
+</section>
+<section class="proposal clay" aria-label="Proposed Sand and Clay palette">
+ <header><div><div class="eyebrow">PALETTE B · PROPOSED</div><h2>Sand &amp; Clay</h2></div><span class="tag">Earthy neutral · terracotta accent</span></header>
+ <div class="sample" aria-label="Illustrative AgentOps sample, not an approved screen">
+  <aside><div class="brand">AgentOps</div><div class="navitem"><i data-lucide="layout-dashboard" aria-hidden="true"></i>Dashboard</div><div class="navitem selected"><i data-lucide="bot" aria-hidden="true"></i>Agents</div><div class="navitem"><i data-lucide="activity" aria-hidden="true"></i>Runs</div><div class="navitem"><i data-lucide="shield-check" aria-hidden="true"></i>Governance</div><div class="profile"><strong>Vasu Singh ···</strong>Workspace admin</div></aside>
+  <main><div class="topline"><span>Engineering / Sandbox</span><span><i data-lucide="bell" aria-hidden="true"></i>Sample interface · dummy data</span></div><div class="heading"><div><h3>Agents</h3><div class="small">Manage configurations, versions and releases.</div></div><span class="action"><i data-lucide="plus" aria-hidden="true"></i>Create agent</span></div><div class="search"><i data-lucide="search" aria-hidden="true"></i>Search agents</div><div class="tablewrap"><table><thead><tr><th>Agent</th><th class="kind">Type</th><th>Status</th></tr></thead><tbody><tr><td>Knowledge assistant</td><td class="kind">Native</td><td><span class="state ok">● Active</span></td></tr><tr><td>Support triage</td><td class="kind">Native</td><td><span class="state warn">◷ Review pending</span></td></tr><tr><td>Research assistant</td><td class="kind">BYO</td><td><span class="state info">○ Observed only</span></td></tr></tbody></table></div><div class="statuses"><span class="state bad">! Access denied</span><span class="state info">i Draft saved</span></div></main>
+ </div>
+ <div class="tokens"><div class="small">Exact proposed tokens</div><div class="swatches">
+  <div class="swatch"><span class="chip" style="--swatch:#F5EFE7"></span><div><label>Background</label><code>#F5EFE7</code></div></div><div class="swatch"><span class="chip" style="--swatch:#E9DED0"></span><div><label>Sidebar</label><code>#E9DED0</code></div></div><div class="swatch"><span class="chip" style="--swatch:#FBF6EF"></span><div><label>Cards / top bar</label><code>#FBF6EF</code></div></div><div class="swatch"><span class="chip" style="--swatch:#40352F"></span><div><label>Primary text</label><code>#40352F</code></div></div>
+  <div class="swatch"><span class="chip" style="--swatch:#6C5C50"></span><div><label>Secondary text</label><code>#6C5C50</code></div></div><div class="swatch"><span class="chip" style="--swatch:#8A503A"></span><div><label>Accent / focus</label><code>#8A503A</code></div></div><div class="swatch"><span class="chip" style="--swatch:#D9CABC"></span><div><label>Surface borders</label><code>#D9CABC</code></div></div><div class="swatch"><span class="chip" style="--swatch:#9B8573"></span><div><label>Control borders</label><code>#9B8573</code></div></div>
+ </div><div class="statusvalues"><div><span class="state ok">Success</span><code>#456445 / #E8EDDF</code></div><div><span class="state warn">Warning</span><code>#80551D / #F2E4CC</code></div><div><span class="state bad">Error</span><code>#A04440 / #F4E1DC</code></div><div><span class="state info">Information</span><code>#4B627B / #E5EAF0</code></div></div><div class="check">Status values: text / fill · Button text: #FBF6EF · Text/card 11.04:1 · Secondary/card 5.95:1 · Button 5.94:1</div></div>
+</section>
+<section class="proposal slate" aria-label="Proposed Linen and Slate palette">
+ <header><div><div class="eyebrow">PALETTE C · PROPOSED</div><h2>Linen &amp; Slate</h2></div><span class="tag">Warm gray neutral · slate-blue accent</span></header>
+ <div class="sample" aria-label="Illustrative AgentOps sample, not an approved screen">
+  <aside><div class="brand">AgentOps</div><div class="navitem"><i data-lucide="layout-dashboard" aria-hidden="true"></i>Dashboard</div><div class="navitem selected"><i data-lucide="bot" aria-hidden="true"></i>Agents</div><div class="navitem"><i data-lucide="activity" aria-hidden="true"></i>Runs</div><div class="navitem"><i data-lucide="shield-check" aria-hidden="true"></i>Governance</div><div class="profile"><strong>Vasu Singh ···</strong>Workspace admin</div></aside>
+  <main><div class="topline"><span>Engineering / Sandbox</span><span><i data-lucide="bell" aria-hidden="true"></i>Sample interface · dummy data</span></div><div class="heading"><div><h3>Agents</h3><div class="small">Manage configurations, versions and releases.</div></div><span class="action"><i data-lucide="plus" aria-hidden="true"></i>Create agent</span></div><div class="search"><i data-lucide="search" aria-hidden="true"></i>Search agents</div><div class="tablewrap"><table><thead><tr><th>Agent</th><th class="kind">Type</th><th>Status</th></tr></thead><tbody><tr><td>Knowledge assistant</td><td class="kind">Native</td><td><span class="state ok">● Active</span></td></tr><tr><td>Support triage</td><td class="kind">Native</td><td><span class="state warn">◷ Review pending</span></td></tr><tr><td>Research assistant</td><td class="kind">BYO</td><td><span class="state info">○ Observed only</span></td></tr></tbody></table></div><div class="statuses"><span class="state bad">! Access denied</span><span class="state info">i Draft saved</span></div></main>
+ </div>
+ <div class="tokens"><div class="small">Exact proposed tokens</div><div class="swatches">
+  <div class="swatch"><span class="chip" style="--swatch:#F2F1EC"></span><div><label>Background</label><code>#F2F1EC</code></div></div><div class="swatch"><span class="chip" style="--swatch:#E5E5DE"></span><div><label>Sidebar</label><code>#E5E5DE</code></div></div><div class="swatch"><span class="chip" style="--swatch:#F9F8F2"></span><div><label>Cards / top bar</label><code>#F9F8F2</code></div></div><div class="swatch"><span class="chip" style="--swatch:#343B40"></span><div><label>Primary text</label><code>#343B40</code></div></div>
+  <div class="swatch"><span class="chip" style="--swatch:#5A656C"></span><div><label>Secondary text</label><code>#5A656C</code></div></div><div class="swatch"><span class="chip" style="--swatch:#506778"></span><div><label>Accent / focus</label><code>#506778</code></div></div><div class="swatch"><span class="chip" style="--swatch:#CFD4D0"></span><div><label>Surface borders</label><code>#CFD4D0</code></div></div><div class="swatch"><span class="chip" style="--swatch:#7C898C"></span><div><label>Control borders</label><code>#7C898C</code></div></div>
+ </div><div class="statusvalues"><div><span class="state ok">Success</span><code>#3E6858 / #E2ECE4</code></div><div><span class="state warn">Warning</span><code>#7D5C24 / #F0E7D3</code></div><div><span class="state bad">Error</span><code>#994A46 / #F1E1DD</code></div><div><span class="state info">Information</span><code>#466781 / #E2EAF0</code></div></div><div class="check">Status values: text / fill · Button text: #F9F8F2 · Text/card 10.69:1 · Secondary/card 5.62:1 · Button 5.56:1</div></div>
+</section>
+</div>

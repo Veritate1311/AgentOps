@@ -1,0 +1,7 @@
+{
+  "screen": "Agent Catalog",
+  "status": "approved by engineering owner",
+  "reference": "board-03-agent-catalog/b-agent-cards.png",
+  "evidence": "Owner explicitly said this is approved and attached the Agent Cards alternative B.",
+  "limits": "Visual design approval only; does not authorize production implementation or approve other catalog alternatives."
+}

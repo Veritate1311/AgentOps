@@ -1,0 +1,7 @@
+{
+  "screen": "Deployments",
+  "status": "selected by engineering owner",
+  "reference": "board-08-deployments/a-deployment-table.png",
+  "evidence": "Owner said these are nice and attached this specific alternative in response to the selection request.",
+  "limits": "Main-screen visual selection only. Supporting tabs, forms, confirmations, role variants and states remain subject to review."
+}

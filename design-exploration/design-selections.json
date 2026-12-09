@@ -1,0 +1,120 @@
+{
+  "authority": "Engineering owner, through explicit selections in this conversation",
+  "palette": {
+    "status": "approved",
+    "name": "Midnight Navy & Soft Lavender",
+    "colors": {
+      "background": "#EDEEF5",
+      "surfaces": "#F8F8FC",
+      "sidebar": "#E7E9F2",
+      "selectedNavigation": "#DCE2F1",
+      "hover": "#E8EAF4",
+      "primaryCtaAndHeadings": "#192543",
+      "secondaryActions": "#293E70",
+      "accent": "#A3B0D1",
+      "bodyText": "#343B50",
+      "secondaryText": "#68718A",
+      "borders": "#D9DEEA"
+    }
+  },
+  "selectedDesigns": [
+    {
+      "screen": "Sign-in",
+      "status": "selected by engineering owner",
+      "reference": "board-01-sign-in/b-split-introduction.png",
+      "evidence": "Owner said 'will go with A' but attached the split-layout B image; attachment was identified as authoritative in the response."
+    },
+    {
+      "screen": "Complete your profile",
+      "status": "selected by engineering owner",
+      "reference": "board-01-onboarding/a-profile.png",
+      "evidence": "Owner said 'these are good' and attached this image."
+    },
+    {
+      "screen": "Choose your workspace, including granted/pending/denied access",
+      "status": "selected by engineering owner",
+      "reference": "board-01-onboarding/b-workspace.png",
+      "evidence": "Owner said 'these are good' and attached this image."
+    },
+    {
+      "screen": "No workspaces / Create workspace / Created and optional member invitations",
+      "status": "selected by engineering owner",
+      "reference": "board-01-workspace-creation/a-split-onboarding.png",
+      "evidence": "Owner said 'these are good' and attached this board."
+    },
+    {
+      "screen": "Dashboard and application shell",
+      "status": "selected by engineering owner",
+      "reference": "board-02-dashboard/a-balanced-overview.png",
+      "evidence": "Owner said this looks good lets move to next screens and attached balanced overview."
+    },
+    {
+      "screen": "Agent Catalog",
+      "status": "approved by engineering owner",
+      "reference": "board-03-agent-catalog/b-agent-cards.png",
+      "evidence": "Owner explicitly said this is approved and attached the Agent Cards alternative B.",
+      "limits": "Visual design approval only; does not authorize production implementation or approve other catalog alternatives."
+    },
+    {
+      "screen": "Create Native Agent",
+      "status": "selected by engineering owner",
+      "reference": "board-04-create-native-agent/c-configuration-navigator.png",
+      "evidence": "Owner said this is good and attached Configuration Navigator C, then requested Playground, Runs and Evaluations together."
+    },
+    {
+      "screen": "Playground",
+      "status": "approved by engineering owner",
+      "reference": "board-05-playground/a-conversation-first.png",
+      "evidence": "Owner said these are approved and attached this specific alternative.",
+      "limits": "Main-screen visual approval only; supporting screens/states and prototype remain subject to review."
+    },
+    {
+      "screen": "Runs",
+      "status": "approved by engineering owner",
+      "reference": "board-06-runs/b-list-and-inspector.png",
+      "evidence": "Owner said these are approved and attached this specific alternative.",
+      "limits": "Main-screen visual approval only; supporting screens/states and prototype remain subject to review."
+    },
+    {
+      "screen": "Evaluations",
+      "status": "approved by engineering owner",
+      "reference": "board-07-evaluations/b-experiment-inspector.png",
+      "evidence": "Owner said these are approved and attached this specific alternative.",
+      "limits": "Main-screen visual approval only; supporting screens/states and prototype remain subject to review."
+    },
+    {
+      "screen": "Deployments",
+      "status": "selected by engineering owner",
+      "reference": "board-08-deployments/a-deployment-table.png",
+      "evidence": "Owner said these are nice and attached this specific alternative in response to the selection request.",
+      "limits": "Main-screen visual selection only. Supporting tabs, forms, confirmations, role variants and states remain subject to review."
+    },
+    {
+      "screen": "Tools & Integrations",
+      "status": "selected by engineering owner",
+      "reference": "board-09-tools-integrations/a-tool-catalog.png",
+      "evidence": "Owner said these are nice and attached this specific alternative in response to the selection request.",
+      "limits": "Main-screen visual selection only. Supporting tabs, forms, confirmations, role variants and states remain subject to review."
+    },
+    {
+      "screen": "Knowledge",
+      "status": "selected by engineering owner",
+      "reference": "board-10-knowledge/c-sources-inspector.png",
+      "evidence": "Owner said these are nice and attached this specific alternative in response to the selection request.",
+      "limits": "Main-screen visual selection only. Supporting tabs, forms, confirmations, role variants and states remain subject to review."
+    },
+    {
+      "screen": "Governance",
+      "status": "selected by engineering owner",
+      "reference": "board-11-governance/c-approval-ledger.png",
+      "evidence": "Owner said these are nice and attached this specific alternative in response to the selection request.",
+      "limits": "Main-screen visual selection only. Supporting tabs, forms, confirmations, role variants and states remain subject to review."
+    }
+  ],
+  "limits": [
+    "Selection of visual designs does not approve production architecture, backend behavior, or infrastructure.",
+    "Individual images retain their original PROPOSED labels; this register records subsequent owner selections.",
+    "Prototype assembly remains gated on approval of all required screens and the design system.",
+    "No subsequent board is approved by these selections."
+  ]
+}
