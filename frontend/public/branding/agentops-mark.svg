@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" role="img" aria-labelledby="title">
+  <title id="title">AgentOps</title>
+  <rect width="120" height="120" rx="0" fill="#EDEEF5"/>
+  <svg x="20" y="20" width="80" height="80" viewBox="0 0 32 32" fill="none" stroke="#192543" stroke-width="1.6">
+    <path d="m3 10 13-7 13 7-13 7L3 10Zm0 6 13 7 13-7M3 22l13 7 13-7"/>
+  </svg>
+</svg>
