@@ -21,15 +21,56 @@ from joserfc import jwt
 from joserfc.jwk import RSAKey
 from sqlalchemy import select
 
-from agentops import main
+from agentops import main, workspaces, email_delivery
 from agentops.database import factory
-from agentops.models import Membership, PlatformAdmin, Session, User, Workspace, now
+from agentops.models import Membership, PlatformAdmin, Session, User, Workspace, WorkspaceInvitation, now
 from agentops.bootstrap_admin import appoint
 
 if main.cfg.app_env != "test" or not main.cfg.database_url.endswith("/agentops_e2e"):
     raise RuntimeError("Test harness requires APP_ENV=test and dedicated agentops_e2e database")
 
+if main.cfg.email_delivery_mode != "disabled":
+    raise RuntimeError("Browser harness must not enable live email delivery")
+
+email_test_state = {"mode": "disabled", "result": "accepted"}
+
+
+def email_test_settings():
+    return main.cfg.model_copy(
+        update={
+            "email_delivery_mode": email_test_state["mode"],
+            "resend_api_key": "test-only-not-a-real-key",
+            "email_from": "AgentOps <onboarding@resend.dev>",
+            "resend_test_recipient": "member@example.test",
+        }
+    )
+
+
+def email_test_send(*args):
+    result = email_test_state["result"]
+    return email_delivery.EmailResult(
+        result,
+        provider_id="60105d84-a743-4cc4-aa73-6530430ed1fa" if result == "accepted" else None,
+        error_code="provider_rejected" if result == "failed" else None,
+    )
+
+
+# Test process only: production never imports this guarded module.
+workspaces.settings = email_test_settings
+email_delivery.send_email = email_test_send
+
 app = main.app
+
+
+@app.post("/test-provider/email")
+async def configure_test_email(request: Request):
+    body = await request.json()
+    if body.get("result") not in {"accepted", "failed"}:
+        return JSONResponse({"detail": "Invalid test scenario"}, status_code=422)
+    email_test_state.update(mode="resend_test", result=body["result"])
+    return {"ok": True}
+
+
 key = RSAKey.generate_key(2048, parameters={"kid": "e2e-key"})
 codes = {}
 registry = OAuth()
@@ -88,8 +129,10 @@ async def token(request: Request):
 
 @app.post("/test-provider/reset")
 def reset():
+    email_test_state.update(mode="disabled", result="accepted")
     with factory() as db:
         for model in [
+            WorkspaceInvitation,
             Membership,
             Session,
             main.Identity,
@@ -145,3 +188,11 @@ def member_session():
     response = JSONResponse({"ok": True})
     main.cookie(response, main.cfg.cookie_name, raw, 28800)
     return response
+
+
+@app.post("/test-provider/register-colleague")
+def register_colleague():
+    with factory() as db:
+        db.add(User(name="Maya Chen", email="member@example.test", onboarded=True))
+        db.commit()
+    return {"ok": True}

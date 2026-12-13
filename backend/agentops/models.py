@@ -1,7 +1,17 @@
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from sqlalchemy import JSON, CheckConstraint, DateTime, ForeignKey, Index, String, UniqueConstraint, func
+from sqlalchemy import (
+    JSON,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    String,
+    UniqueConstraint,
+    func,
+    text,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -90,6 +100,45 @@ class Membership(Base):
     workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"), index=True)
     role: Mapped[str] = mapped_column(String(40))
     status: Mapped[str] = mapped_column(String(20), default="active")
+
+
+class WorkspaceInvitation(Base):
+    __tablename__ = "workspace_invitations"
+    __table_args__ = (
+        CheckConstraint(
+            "email_status IN ('not_configured', 'restricted', 'sending', 'accepted', 'failed', 'unknown')",
+            name="ck_invitation_email_status",
+        ),
+        Index(
+            "uq_pending_invitation",
+            "workspace_id",
+            "email",
+            unique=True,
+            postgresql_where=text("status = 'pending'"),
+            sqlite_where=text("status = 'pending'"),
+        ),
+        CheckConstraint(
+            "role IN ('Workspace admin', 'Agent developer', 'Approver', 'Viewer')", name="ck_invitation_role"
+        ),
+        CheckConstraint("status IN ('pending', 'accepted', 'revoked')", name="ck_invitation_status"),
+    )
+    email_status: Mapped[str] = mapped_column(
+        String(30), default="not_configured", server_default="not_configured"
+    )
+    email_provider_id: Mapped[str | None] = mapped_column(String(100))
+    email_error_code: Mapped[str | None] = mapped_column(String(40))
+    email_attempt_key: Mapped[str | None] = mapped_column(String(36))
+    email_payload: Mapped[dict | None] = mapped_column(JSON)
+    email_started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    email_last_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"), index=True)
+    email: Mapped[str] = mapped_column(String(320), index=True)
+    role: Mapped[str] = mapped_column(String(40))
+    status: Mapped[str] = mapped_column(String(20), default="pending")
+    invited_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class AuditEvent(Base):

@@ -1,12 +1,12 @@
 {
   "branch": "feature/r1-workspaces-permissions",
   "verifiedDate": "2026-12-13",
-  "postgresPassed": 45,
-  "sqlitePassed": 43,
+  "postgresPassed": 47,
+  "sqlitePassed": 45,
   "sqliteSkipped": 2,
   "browser": {
-    "startTime": "2026-12-13T07:10:31.620Z",
-    "duration": 33027.078,
+    "startTime": "2026-12-13T08:52:12.107Z",
+    "duration": 29857.517,
     "expected": 16,
     "skipped": 0,
     "unexpected": 0,
@@ -26,5 +26,6 @@
     "workspace-overview-mobile.png",
     "workspace-settings-desktop.png",
     "workspace-settings-mobile.png"
-  ]
+  ],
+  "selfServiceCreation": "verified with ordinary account; zero global privileges granted"
 }

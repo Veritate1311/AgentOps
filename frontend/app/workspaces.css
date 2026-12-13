@@ -73,3 +73,10 @@ dialog::backdrop { background: #19254366; }
 @media(max-width:760px) { .product-shell { grid-template-columns: minmax(0,1fr); } .product-sidebar { position: fixed; width: 250px; z-index: 30; transform: translateX(-100%); visibility: hidden; } .nav-open .product-sidebar { transform: none; visibility: visible; box-shadow: 10px 0 50px #19254333; } .nav-toggle, .nav-close { display: inline-flex; } .nav-close { align-self: flex-end; margin-bottom: 16px; } .product-topbar { padding: 14px 16px; flex-wrap: wrap; gap: 12px; } .product-topbar .identity { width: 100%; text-align: right; } .workspace-switcher { flex: 1; min-width: 0; } .workspace-main { padding: 24px 16px; } .page-heading { flex-wrap: wrap; } .page-heading h1 { font-size: 28px; } .overview-grid { grid-template-columns: minmax(0,1fr); } .panel { padding: 20px; } .button-row { align-items: stretch; } .button-row .primary, .button-row .secondary { flex-grow: 1; } }
 /* Keep native form controls at a readable size and avoid mobile focus zoom. */
 @media(max-width:760px) { .form input, .form select, .form textarea { font-size: 16px; } }
+
+.product-topbar { justify-content: flex-end; }
+.sidebar-context { padding: 28px 0 20px; }
+.sidebar-context .workspace-switcher { font-size: 12px; gap: 8px; }
+.invitation-list { display: grid; gap: 12px; margin-top: 24px; }
+.invitation-item { border: 1px solid var(--border); border-radius: 8px; padding: 16px; overflow-wrap: anywhere; }
+.invitation-item p { margin: 6px 0 12px; font-size: 13px; }

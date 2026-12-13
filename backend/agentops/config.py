@@ -2,13 +2,17 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 from urllib.parse import urlparse
+from email.utils import parseaddr
+import re
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=Path(__file__).resolve().parents[2] / ".env", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=Path(__file__).resolve().parents[2] / ".env", extra="ignore", hide_input_in_errors=True
+    )
     app_env: Literal["development", "test", "production"] = "development"
     app_base_url: str = "http://localhost:3000"
     database_url: str
@@ -20,6 +24,10 @@ class Settings(BaseSettings):
     google_client_secret: str = ""
     google_workspace_domains: str = ""
     dev_allowed_emails: str = ""
+    email_delivery_mode: Literal["disabled", "resend_test", "resend"] = "disabled"
+    resend_api_key: str = Field(default="", repr=False)
+    email_from: str = "AgentOps <onboarding@resend.dev>"
+    resend_test_recipient: str = ""
 
     @model_validator(mode="after")
     def validate_security(self):
@@ -53,6 +61,24 @@ class Settings(BaseSettings):
 
             # Never accept common/organizations or arbitrary authorities.
             self.microsoft_tenant_id = str(UUID(self.microsoft_tenant_id))
+        self.resend_test_recipient = self.resend_test_recipient.strip().lower()
+        if self.email_delivery_mode != "disabled":
+            sender = parseaddr(self.email_from)[1]
+            if (
+                not self.resend_api_key.strip()
+                or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", sender)
+                or any(c in self.email_from for c in "\r\n")
+            ):
+                raise ValueError("Resend requires RESEND_API_KEY and a valid EMAIL_FROM")
+            if self.email_delivery_mode == "resend_test":
+                if self.app_env == "production" or sender != "onboarding@resend.dev":
+                    raise ValueError(
+                        "Resend test mode requires the test sender and a non-production environment"
+                    )
+                if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", self.resend_test_recipient):
+                    raise ValueError("RESEND_TEST_RECIPIENT must be your Resend account email")
+            elif sender.lower().endswith("@resend.dev"):
+                raise ValueError("Normal Resend sending requires your verified domain")
         return self
 
     @property

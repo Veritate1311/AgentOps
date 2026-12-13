@@ -57,11 +57,14 @@ For PostgreSQL and full browser testing, use the isolated databases and commands
 - [Engineering instructions](Agents.md)
 - [Approved authentication architecture](docs/decisions/ADR-003-authentication.md)
 - [Authentication setup, APIs, security and acceptance](docs/AUTHENTICATION.md)
-- [Workspaces, permissions and explicit administrator setup](docs/WORKSPACES.md)
+- [Workspaces, permissions and self-service creation](docs/WORKSPACES.md)
 - [Workspace authority decision](docs/decisions/ADR-004-workspace-permissions.md)
+- [Self-service workspace creation correction](docs/decisions/ADR-005-self-service-workspaces.md)
 - [Implementation evidence](docs/evidence/authentication/verification.md)
 - [Approved visual selections](design-exploration/design-selections.json)
 - Full product overview, BRD, PRD, SRS, architecture register and delivery plan are in `docs/` as DOCX files. Later releases remain in scope.
 - Prototype only: `python3 wireframe/start.py --open`.
 
-Feature 02 implementation was explicitly authorized with Microsoft live verification deferred. No release, real-account administrator grant, next feature, push or main-branch merge is implied by local verification.
+Feature 02 implementation was explicitly authorized with Microsoft live verification deferred. No release, global platform-administrator grant, next feature, push or main-branch merge is implied by local verification.
+
+Invitation email delivery can be enabled through Resend, including account-email-only testing without a domain. See [email setup](docs/EMAIL_DELIVERY.md). Outbound sending is disabled by default; no secret is stored in frontend configuration.

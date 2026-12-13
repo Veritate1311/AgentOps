@@ -2,6 +2,8 @@
 
 Status: implementation follows the workspace design discussed with the engineering owner and the explicit request to build R1 Feature 02. Recorded 13 December 2026. Feature acceptance and real-account privilege assignment remain separate actions.
 
+Creation/onboarding policy superseded by [ADR-005](ADR-005-self-service-workspaces.md), following the owner’s explicit correction. The permission-isolation and concurrency decisions below still apply.
+
 ## Requirements
 
 Product Overview §2 and §4 Journey A, PRD §2 and §4 PF, SRS §3 FR-PF-01/02/04/06 and §6 NFR-SEC-01, Delivery Plan §2 R1. Workspaces are access/ownership boundaries; they are not mandatory one-per-agent or one-per-project labels. Projects with shared people/resources can share a workspace, but project tags alone do not isolate permissions.

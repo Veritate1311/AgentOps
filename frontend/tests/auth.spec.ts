@@ -57,7 +57,7 @@ test("real browser callback, profile, membership gate, logout and expiry", async
   await page.screenshot({ path: path.resolve(`../docs/evidence/authentication/onboarding-${testInfo.project.name}.png`), fullPage: true });
   await page.getByLabel("Full name").fill("Browser Test User");
   await page.getByRole("button", { name: "Continue to workspaces" }).click();
-  await expect(page.getByRole("heading", { name: "No workspace access yet" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Create your first workspace" })).toBeVisible();
   expect((await request.get("/api/workspaces/unknown/access")).status()).toBe(401);
   await request.post(`${testBackend}/test-provider/membership`);
   await page.reload();

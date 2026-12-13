@@ -4,8 +4,9 @@ A workspace is an ownership and access boundary, not a requirement to create one
 
 ## Included
 
-- Explicit platform-administrator bootstrap command, audit event and idempotent re-run.
-- Create workspace with name, optional description and explicit existing-user administrator.
+- Self-service workspace creation for authenticated, active users with completed profiles.
+- Separate optional platform-administrator bootstrap command for operational administration.
+- Create workspace with name/description; the explicit creation action assigns its creator as that workspace’s administrator.
 - Atomic workspace/membership creation and retry-safe creation requests.
 - Workspace selection, active-membership-checked overview and switcher.
 - Workspace settings and member/role management under the profile menu.
@@ -13,7 +14,7 @@ A workspace is an ownership and access boundary, not a requirement to create one
 - Membership uniqueness, valid role/status database constraints and cross-workspace checks.
 - Structured audit details and last-active-administrator protection, including concurrent writes.
 
-No email is sent. Invitations, access-request approval, service accounts and agent execution are later increments. The overview intentionally does not display fake agent/run/cost data.
+Email-bound invitations with explicit acceptance and optional Resend delivery are included. Access-request approval, service accounts and agent execution are later increments. The overview intentionally does not display fake agent/run/cost data.
 
 ## Start and review
 
@@ -26,32 +27,28 @@ Use the local app instructions in README.md. PostgreSQL is at `127.0.0.1:55432`.
 
 In another terminal, from `frontend/`, use `npm run dev` (or `npm run build` then `npm run start`). Open `http://localhost:3000`.
 
-### Appoint the initial platform administrator
+### First-time setup: create your workspace
 
-This is a privileged operator action. It has **not** been executed on the owner's real account by the coding agent.
+1. Sign in with an allowed Google/Microsoft identity and complete your profile.
+2. On **Choose your workspace**, select **Create workspace**.
+3. Enter the name and optional description, then confirm creation.
+4. You become **Workspace admin for that workspace only**. Sign-in itself still creates no memberships, and creating a workspace grants no global platform administration or access to other projects.
+5. Open the workspace and use **Members & roles** to invite people by email and choose a role. Recipients sign in and explicitly accept from Workspaces. Registration is not required before invitation creation. Existing membership roles/status can be edited separately.
+6. Existing workspaces remain permission-controlled. Signing in, creating another workspace, or knowing another workspace’s URL does not grant entry.
 
-1. Sign in and complete your profile.
-2. In that authenticated browser, open `http://localhost:3000/api/auth/session`. Copy your own `user.id` UUID, not the CSRF token. This endpoint is authenticated and exposes no session cookie/provider secret.
-3. Review the target UUID and, if you intend to grant it platform administration, run from `backend/`:
+No terminal command is required for ordinary workspace creation. This flow supersedes the earlier operator-first creation policy following the owner’s onboarding correction. See ADR-005.
 
-```sh
-../.venv/bin/python -m agentops.bootstrap_admin --user-id YOUR_INTERNAL_USER_UUID --confirm
-```
+### Optional global platform administrator
 
-The command accepts only an existing active/onboarded UUID and requires explicit confirmation. It records a system/operator audit event; repeating it is a no-op. It grants no workspace membership by itself. No public HTTP endpoint, email allowlist or first-login rule can appoint a platform administrator.
+Global administration is distinct from creating/administering your own workspace. The owner-operated `python -m agentops.bootstrap_admin --user-id UUID --confirm` command remains available for explicit operational appointments; it is not part of ordinary onboarding and has not been run on the owner's real account. Global administrative views and user lookup remain restricted. The optional existing `administrator_id` creation API field can appoint another initial administrator only when the caller has this global assignment; ordinary clients cannot assign someone else at creation.
 
-4. Reload **Choose your workspace**. Platform admins see **Create workspace** and **Manage workspaces**.
-5. Create a workspace. Select an existing administrator using exact email search, or explicitly choose **Assign myself**. That choice creates the workspace membership; it is not an automatic sign-in privilege.
-6. Open the workspace. Use the profile menu for **Workspace settings** and **Members & roles**.
-7. Another person must first sign in and complete their profile. An authorized workspace admin can find their exact registered email and select the correct UUID/provider entry before assigning a role.
-
-Development users must separately be allowed by the identity provider and server `DEV_ALLOWED_EMAILS`; workspace membership cannot bypass the authentication allowlist. Do not share one account between people. No user credentials should be pasted into chat.
+Development users must separately be allowed by the identity provider and server `DEV_ALLOWED_EMAILS`; workspace membership cannot bypass authentication policies. Email invitations are not email/password or OTP authentication; current sign-in uses Google/Microsoft providers only.
 
 ## Permission matrix
 
 | Action | Platform admin | Active workspace admin | Developer / Approver / Viewer |
 |---|---|---|---|
-| Create workspace | Yes | No | No |
+| Create a new workspace as its administrator | Yes | Yes | Yes |
 | List all workspace administrative summaries | Yes | No | No |
 | View own active workspace | Only with membership | Yes | Yes |
 | Edit workspace metadata/members | Yes, administrative scope | Own workspace | No |
@@ -71,7 +68,7 @@ All mutations reuse exact-Origin and session-CSRF checks from Feature 01. Backen
 | Method/path | Scope |
 |---|---|
 | GET /api/me/permissions | Current authenticated user's effective roles/action flags |
-| POST /api/workspaces | Platform admin, complete profile; explicit administrator and creation request UUID |
+| POST /api/workspaces | Authenticated active user, complete profile; creator becomes workspace admin; creation request UUID required |
 | GET /api/admin/workspaces | Platform-admin metadata list |
 | GET /api/admin/users?email=... | Platform-admin exact account lookup |
 | GET /api/workspaces/{id} | Active member or administrative summary authority |
@@ -102,4 +99,14 @@ Browser tests use `PLAYWRIGHT_CHANNEL=chrome .venv/bin/python scripts/test-e2e.p
 
 ## Remaining approvals and dependencies
 
-Microsoft tenant/live verification is deferred, not claimed complete. The owner must authorize real administrator assignment and review Feature 02 before release/merge. The previous GitHub push was blocked by the token's missing workflow permission; CI has not been removed to bypass that restriction. No push or merge is performed by this implementation task.
+Microsoft tenant/live verification is deferred, not claimed complete. The owner must separately authorize global platform-administrator assignment and review Feature 02 before release/merge. Ordinary workspace roles follow explicit user creation/member-assignment actions. The previous GitHub push was blocked by the token's missing workflow permission; CI has not been removed to bypass that restriction. No push or merge is performed by this implementation task.
+
+## Email-bound invitations and sidebar navigation
+
+Admins now invite a recipient by email and select a workspace role before creating the invitation. Registration is not required beforehand. Invitations appear on the recipient’s Workspaces page after provider sign-in and profile completion with the matching email. Acceptance is explicit; creating an invitation does not grant membership.
+
+Invitations expire after seven days and may be revoked. Acceptance checks the intended account, current inviter authority, expiry and pending status, and serializes against membership changes using the workspace row lock. Existing memberships are never silently overwritten. A database partial unique index prevents multiple pending invitations for the same workspace/email. Creation, acceptance and revocation are audited. Authentication allowlists/provider test-user restrictions still apply independently of an invitation.
+
+Delivery is **in-app by default**, with optional Resend email delivery. Without a domain, configure development-only Resend test sending to your Resend account email; other recipients remain in-app only. With a verified domain, normal sending can be enabled. Emails link to the application, not a bearer acceptance endpoint. Provider acceptance is distinguished from confirmed delivery. See [EMAIL_DELIVERY.md](EMAIL_DELIVERY.md) for setup, safe retries and remaining release requirements.
+
+The workspace selector lives in the left sidebar (inside the navigation drawer on mobile). The display label “Admin” maps to the existing `Workspace admin` role; backend permission identifiers and scope remain unchanged.

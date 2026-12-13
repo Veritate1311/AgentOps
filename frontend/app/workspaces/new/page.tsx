@@ -9,5 +9,5 @@ export default async function NewWorkspace() {
   if (!session.user.onboarded) redirect("/onboarding");
   const permissions = await serverApi<Permissions>("/api/me/permissions");
   if (!permissions.canCreateWorkspace) redirect("/access-denied");
-  return <Shell identity={<AccountIdentity session={session}/>}><p className="eyebrow">Platform administrator</p><h1>Create workspace</h1><p className="subtitle">Give your project a clear ownership and access boundary.</p><WorkspaceForm currentUser={{ ...session.user, providers: [] }}/></Shell>;
+  return <Shell identity={<AccountIdentity session={session}/>}><p className="eyebrow">New workspace</p><h1>Create workspace</h1><p className="subtitle">Give your project a clear ownership and access boundary.</p><WorkspaceForm/></Shell>;
 }

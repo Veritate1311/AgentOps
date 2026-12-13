@@ -11,6 +11,9 @@ os.environ.update(
         "MICROSOFT_TENANT_ID": "",
         "GOOGLE_CLIENT_ID": "",
         "GOOGLE_CLIENT_SECRET": "",
+        "EMAIL_DELIVERY_MODE": "disabled",
+        "RESEND_API_KEY": "",
+        "RESEND_TEST_RECIPIENT": "",
     }
 )
 

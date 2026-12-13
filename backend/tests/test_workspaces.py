@@ -120,8 +120,8 @@ def test_non_admin_denials(client, factory, workspace, role):
     with factory() as db:
         db.add(Membership(workspace_id=wid, user_id=uid, role=role, status="active"))
         db.commit()
-    assert not call(client, raw, "GET", "/api/me/permissions").json()["canCreateWorkspace"]
-    assert create(client, raw, uid).status_code == 403
+    assert call(client, raw, "GET", "/api/me/permissions").json()["canCreateWorkspace"]
+    assert create(client, raw, uid).status_code == 201
     assert call(client, raw, "GET", f"/api/workspaces/{wid}").status_code == 200
     for method, path, body in [
         ("GET", f"/api/workspaces/{wid}/members", None),
@@ -356,3 +356,107 @@ def test_concurrent_last_admin_demotion(client, factory, workspace):
             )
             == 1
         )
+
+
+def test_self_service_creation_has_no_global_privileges(client, factory):
+    uid, raw = account(factory)
+    other_id, other_raw = account(factory)
+    assert call(client, raw, "GET", "/api/me/workspaces").json()["workspaces"] == []
+    payload = {"name": "My legal project", "request_id": str(uuid4())}
+    response = call(client, raw, "POST", "/api/workspaces", payload)
+    assert response.status_code == 201
+    wid = response.json()["id"]
+    assert response.json()["canEnter"] and response.json()["canManage"]
+    assert response.json()["role"] == "Workspace admin"
+    assert call(client, raw, "GET", "/api/me/permissions").json()["platformAdmin"] is False
+    assert call(client, raw, "GET", "/api/admin/workspaces").status_code == 403
+    assert call(client, other_raw, "GET", f"/api/workspaces/{wid}").status_code == 403
+    assert (
+        call(
+            client,
+            raw,
+            "POST",
+            "/api/workspaces",
+            {**payload, "request_id": str(uuid4()), "administrator_id": other_id},
+        ).status_code
+        == 403
+    )
+    assert call(client, raw, "POST", "/api/workspaces", payload).json()["id"] == wid
+    assert call(client, other_raw, "POST", "/api/workspaces", payload).status_code == 409
+    with factory() as db:
+        assert db.scalar(select(func.count()).select_from(PlatformAdmin)) == 0
+        assert db.scalar(select(Membership.user_id).where(Membership.workspace_id == wid)) == uid
+
+
+def test_unfinished_profile_cannot_create_workspace(client, factory):
+    uid, raw = account(factory, onboarded=False)
+    assert not call(client, raw, "GET", "/api/me/permissions").json()["canCreateWorkspace"]
+    assert create(client, raw, uid).status_code == 403
+    with factory() as db:
+        assert db.scalar(select(func.count()).select_from(Workspace)) == 0
+
+
+def test_invitations_require_acceptance_and_exact_account(client, factory, workspace):
+    _, _, _, admin, wid = workspace
+    path = f"/api/workspaces/{wid}/invitations"
+    result = call(client, admin, "POST", path, {"email": " New.Person@example.test ", "role": "Approver"})
+    assert result.status_code == 201
+    iid = result.json()["id"]
+    assert call(client, admin, "POST", path, {"email": "new.person@example.test"}).status_code == 409
+    uid, recipient = account(factory, email="new.person@example.test")
+    _, stranger = account(factory)
+    assert call(client, recipient, "GET", f"/api/workspaces/{wid}/access").status_code == 403
+    assert call(client, stranger, "GET", "/api/me/invitations").json() == {"invitations": []}
+    assert call(client, stranger, "POST", f"/api/me/invitations/{iid}/accept").status_code == 403
+    inbox = call(client, recipient, "GET", "/api/me/invitations").json()["invitations"]
+    assert inbox[0]["role"] == "Approver"
+    assert call(client, recipient, "POST", f"/api/me/invitations/{iid}/accept", csrf=False).status_code == 403
+    assert call(client, recipient, "POST", f"/api/me/invitations/{iid}/accept").status_code == 200
+    assert call(client, recipient, "POST", f"/api/me/invitations/{iid}/accept").status_code == 409
+    assert call(client, recipient, "GET", f"/api/workspaces/{wid}/access").status_code == 200
+    assert call(client, recipient, "GET", path).status_code == 403
+    with factory() as db:
+        member = db.scalar(
+            select(Membership).where(Membership.user_id == uid, Membership.workspace_id == wid)
+        )
+        assert member.role == "Approver"
+        assert (
+            db.scalar(
+                select(AuditEvent).where(
+                    AuditEvent.action == "invitation.accept", AuditEvent.result == "success"
+                )
+            ).actor_id
+            == uid
+        )
+
+
+def test_invitation_revocation_expiry_authority_and_existing_access(client, factory, workspace):
+    from agentops.models import WorkspaceInvitation
+
+    _, _, admin_id, admin, wid = workspace
+    _, recipient = account(factory, email="target@example.test")
+    base = f"/api/workspaces/{wid}/invitations"
+
+    def invite():
+        response = call(client, admin, "POST", base, {"email": "target@example.test", "role": "Viewer"})
+        assert response.status_code == 201
+        return response.json()["id"]
+
+    iid = invite()
+    assert call(client, recipient, "POST", f"{base}/{iid}/revoke").status_code == 403
+    assert call(client, admin, "POST", f"{base}/{iid}/revoke").status_code == 200
+    assert call(client, recipient, "POST", f"/api/me/invitations/{iid}/accept").status_code == 409
+    iid = invite()
+    with factory() as db:
+        db.get(WorkspaceInvitation, iid).expires_at = now() - timedelta(seconds=1)
+        db.commit()
+    assert call(client, recipient, "GET", "/api/me/invitations").json()["invitations"] == []
+    assert call(client, recipient, "POST", f"/api/me/invitations/{iid}/accept").status_code == 409
+    iid = invite()
+    with factory() as db:
+        m = db.scalar(
+            select(Membership).where(Membership.user_id == admin_id, Membership.workspace_id == wid)
+        )
+        m.status = "revoked"
+        db.commit()
+    assert call(client, recipient, "POST", f"/api/me/invitations/{iid}/accept").status_code == 409

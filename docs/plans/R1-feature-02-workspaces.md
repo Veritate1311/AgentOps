@@ -2,6 +2,8 @@
 
 Status: implementation authorized by the engineering owner’s explicit request to build Feature 02 following this design discussion (12 December 2026). Microsoft live verification remains deferred and is not being marked complete. Real administrator assignment and merge remain separately gated.
 
+Update: the operator-first creation proposal below is historical. The owner subsequently directed self-service creation; ADR-005 and WORKSPACES.md define the current flow.
+
 ## Why this is next
 
 Google sign-in is implemented and live sign-in has been checked. Users still have no way to create a governed workspace or receive membership through the production UI. Workspace access currently has schema/read/check endpoints only. This increment completes that foundation before agent creation (R2).
