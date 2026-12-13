@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Index, String, UniqueConstraint
+from sqlalchemy import JSON, CheckConstraint, DateTime, ForeignKey, Index, String, UniqueConstraint, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -58,13 +58,33 @@ class Session(Base):
 
 class Workspace(Base):
     __tablename__ = "workspaces"
+    __table_args__ = (UniqueConstraint("creation_key", name="uq_workspace_creation_key"),)
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
     name: Mapped[str] = mapped_column(String(100))
+    description: Mapped[str] = mapped_column(String(1000), default="", server_default="")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=now, server_default=func.now()
+    )
+    created_by: Mapped[str | None] = mapped_column(ForeignKey("users.id", name="fk_workspace_created_by"))
+    creation_key: Mapped[str | None] = mapped_column(String(36))
+    creation_fingerprint: Mapped[str | None] = mapped_column(String(64))
+
+
+class PlatformAdmin(Base):
+    __tablename__ = "platform_admins"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    granted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
 class Membership(Base):
     __tablename__ = "memberships"
-    __table_args__ = (UniqueConstraint("user_id", "workspace_id", name="uq_membership"),)
+    __table_args__ = (
+        UniqueConstraint("user_id", "workspace_id", name="uq_membership"),
+        CheckConstraint(
+            "role IN ('Workspace admin', 'Agent developer', 'Approver', 'Viewer')", name="ck_membership_role"
+        ),
+        CheckConstraint("status IN ('active', 'pending', 'denied', 'revoked')", name="ck_membership_status"),
+    )
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
     workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"), index=True)
@@ -81,4 +101,5 @@ class AuditEvent(Base):
     result: Mapped[str] = mapped_column(String(30))
     correlation_id: Mapped[str] = mapped_column(String(36), default=uid)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    details: Mapped[dict | None] = mapped_column(JSON)
     __table_args__ = (Index("ix_audit_created_at", "created_at"),)

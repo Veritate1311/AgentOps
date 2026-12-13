@@ -20,6 +20,8 @@ from .config import settings
 from .database import get_db
 from .models import AuditEvent, AuthTransaction, Identity, Membership, Session, User, Workspace, now
 
+from .workspaces import workspace_router
+
 cfg = settings()
 app = FastAPI(title="AgentOps", docs_url=None, redoc_url=None, openapi_url=None)
 oauth = OAuth()
@@ -55,7 +57,7 @@ def aware(value):
     return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
 
 
-def audit(db, request, action, result, actor=None, resource="authentication"):
+def audit(db, request, action, result, actor=None, resource="authentication", details=None):
     db.add(
         AuditEvent(
             actor_id=actor,
@@ -63,6 +65,7 @@ def audit(db, request, action, result, actor=None, resource="authentication"):
             result=result,
             resource=resource,
             correlation_id=request.state.correlation_id,
+            details=details,
         )
     )
 
@@ -404,3 +407,8 @@ def workspace_access(
     audit(db, request, "auth.workspace_access", "success", user.id, workspace_id)
     db.commit()
     return {"workspaceId": workspace_id, "role": member.role}
+
+
+# Compose feature routers using the existing authentication boundary.
+
+app.include_router(workspace_router(authenticated, audit))

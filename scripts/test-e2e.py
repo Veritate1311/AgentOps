@@ -73,7 +73,11 @@ try:
     else:
         raise SystemExit("E2E backend startup timed out")
     raise SystemExit(
-        subprocess.call(["npm", "run", "test:e2e"], cwd=ROOT / "frontend", env=env)
+        subprocess.call(
+            ["npm", "run", "test:e2e", "--", *sys.argv[1:]],
+            cwd=ROOT / "frontend",
+            env=env,
+        )
     )
 finally:
     server.terminate()

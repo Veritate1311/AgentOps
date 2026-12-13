@@ -1,0 +1,30 @@
+{
+  "branch": "feature/r1-workspaces-permissions",
+  "verifiedDate": "2026-12-13",
+  "postgresPassed": 45,
+  "sqlitePassed": 43,
+  "sqliteSkipped": 2,
+  "browser": {
+    "startTime": "2026-12-13T07:10:31.620Z",
+    "duration": 33027.078,
+    "expected": 16,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "migrations": "upgrade, downgrade, re-upgrade and legacy-data preservation passed",
+  "realAdminAssigned": false,
+  "pushedOrMerged": false,
+  "screenshots": [
+    "create-workspace-desktop.png",
+    "create-workspace-mobile.png",
+    "members-and-roles-desktop.png",
+    "members-and-roles-mobile.png",
+    "revoke-confirmation-desktop.png",
+    "revoke-confirmation-mobile.png",
+    "workspace-overview-desktop.png",
+    "workspace-overview-mobile.png",
+    "workspace-settings-desktop.png",
+    "workspace-settings-mobile.png"
+  ]
+}

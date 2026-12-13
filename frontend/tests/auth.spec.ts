@@ -61,8 +61,8 @@ test("real browser callback, profile, membership gate, logout and expiry", async
   expect((await request.get("/api/workspaces/unknown/access")).status()).toBe(401);
   await request.post(`${testBackend}/test-provider/membership`);
   await page.reload();
-  await expect(page.getByRole("button", { name: "Open workspace" })).toBeVisible();
-  await page.getByRole("button", { name: "Open workspace" }).click();
+  await expect(page.getByRole("link", { name: "Open workspace" })).toBeVisible();
+  await page.getByRole("link", { name: "Open workspace" }).click();
   await expect(page.locator("main [role=status]")).toContainText("Access verified");
   await page.screenshot({ path: path.resolve(`../docs/evidence/authentication/workspaces-${testInfo.project.name}.png`), fullPage: true });
   await page.getByRole("button", { name: "Sign out" }).click();

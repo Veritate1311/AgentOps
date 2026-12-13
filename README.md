@@ -2,7 +2,7 @@
 
 An internal AI Agent Operations Control Plane, delivered through R1–R10. Agent creation is configuration-based; the full product includes native/BYO registry, execution, deployment, tracing, evaluations, governance and cost control.
 
-**Current development:** R1 Feature 01 — authentication and account access. Production application lives in `frontend/` and `backend/`. The historical browser-local prototype remains in `wireframe/` and is not an authentication implementation.
+**Current development:** R1 Feature 02 — workspaces, members and permissions, built on Feature 01 authentication. Production application lives in `frontend/` and `backend/`. The historical browser-local prototype remains in `wireframe/` and is not an authentication implementation.
 
 ## Run locally
 
@@ -57,9 +57,11 @@ For PostgreSQL and full browser testing, use the isolated databases and commands
 - [Engineering instructions](Agents.md)
 - [Approved authentication architecture](docs/decisions/ADR-003-authentication.md)
 - [Authentication setup, APIs, security and acceptance](docs/AUTHENTICATION.md)
+- [Workspaces, permissions and explicit administrator setup](docs/WORKSPACES.md)
+- [Workspace authority decision](docs/decisions/ADR-004-workspace-permissions.md)
 - [Implementation evidence](docs/evidence/authentication/verification.md)
 - [Approved visual selections](design-exploration/design-selections.json)
 - Full product overview, BRD, PRD, SRS, architecture register and delivery plan are in `docs/` as DOCX files. Later releases remain in scope.
 - Prototype only: `python3 wireframe/start.py --open`.
 
-No release or main-branch merge is implied by local verification. Feature 02 requires explicit owner approval after Feature 01 acceptance.
+Feature 02 implementation was explicitly authorized with Microsoft live verification deferred. No release, real-account administrator grant, next feature, push or main-branch merge is implied by local verification.

@@ -23,7 +23,8 @@ from sqlalchemy import select
 
 from agentops import main
 from agentops.database import factory
-from agentops.models import Membership, Session, User, Workspace, now
+from agentops.models import Membership, PlatformAdmin, Session, User, Workspace, now
+from agentops.bootstrap_admin import appoint
 
 if main.cfg.app_env != "test" or not main.cfg.database_url.endswith("/agentops_e2e"):
     raise RuntimeError("Test harness requires APP_ENV=test and dedicated agentops_e2e database")
@@ -92,8 +93,9 @@ def reset():
             Membership,
             Session,
             main.Identity,
-            User,
+            PlatformAdmin,
             Workspace,
+            User,
             main.AuthTransaction,
             main.AuditEvent,
         ]:
@@ -120,3 +122,26 @@ def expire():
             s.last_seen_at = now() - timedelta(minutes=31)
         db.commit()
     return {"ok": True}
+
+
+@app.post("/test-provider/bootstrap")
+def bootstrap_workspace_operator():
+    with factory() as db:
+        user = db.scalar(select(User).where(User.email == "browser-test@gmail.com"))
+        appoint(db, user.id)
+        member = User(name="Maya Chen", email="member@example.test", onboarded=True)
+        db.add(member)
+        db.commit()
+    return {"ok": True}
+
+
+@app.post("/test-provider/member-session")
+def member_session():
+    with factory() as db:
+        user = db.scalar(select(User).where(User.email == "member@example.test"))
+        raw = secrets.token_urlsafe(32)
+        db.add(Session(token_hash=main.digest(raw), user_id=user.id, expires_at=now() + timedelta(hours=8)))
+        db.commit()
+    response = JSONResponse({"ok": True})
+    main.cookie(response, main.cfg.cookie_name, raw, 28800)
+    return response

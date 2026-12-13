@@ -1,4 +1,4 @@
-name: Authentication checks
+name: R1 foundation checks
 on:
   pull_request:
   push:
@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  feature-01:
+  foundation:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -48,6 +48,7 @@ jobs:
           with psycopg.connect("postgresql://agentops:ci-only-password@localhost:5432/agentops", autocommit=True) as db:
               db.execute("CREATE DATABASE agentops_test")
               db.execute("CREATE DATABASE agentops_e2e")
+              db.execute("CREATE DATABASE agentops_migrations")
           PY
       - run: ruff check backend scripts && ruff format --check backend scripts
       - name: Migration upgrade, schema drift and rollback
@@ -57,6 +58,8 @@ jobs:
           alembic check
           alembic downgrade base
           alembic upgrade head
+      - name: Legacy-data migration preservation
+        run: python scripts/check-migrations.py
       - name: SQLite unit and integration tests
         working-directory: backend
         run: TEST_DATABASE_URL=sqlite:// pytest -q
@@ -73,8 +76,8 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: authentication-evidence
+          name: foundation-evidence
           path: |
-            docs/evidence/authentication/
+            docs/evidence/
             frontend/test-results/
             test-results/
