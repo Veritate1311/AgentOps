@@ -1,0 +1,15 @@
+:root {
+  --background: #EDEEF5;
+  --surface: #F8F8FC;
+  --sidebar: #E7E9F2;
+  --selection: #DCE2F1;
+  --hover: #E8EAF4;
+  --primary: #192543;
+  --secondary: #293E70;
+  --accent: #A3B0D1;
+  --text: #343B50;
+  --muted: #68718A;
+  --border: #D9DEEA;
+  --radius: 12px;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}

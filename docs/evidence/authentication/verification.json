@@ -1,0 +1,17 @@
+{
+  "branch": "feature/r1-authentication",
+  "postgres_tests": 28,
+  "sqlite_passed": 27,
+  "sqlite_skipped": 1,
+  "browser": {
+    "startTime": "2026-12-10T17:57:49.985Z",
+    "duration": 10766.979000000001,
+    "expected": 10,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "live_provider_acceptance": "Google live sign-in confirmed by owner and persisted audit/identity evidence; Microsoft setup and verification outstanding; live profile completion not yet evidenced",
+  "remote_ci": "not run; no push authorized",
+  "configured_secret_scan": "no configured local secrets found in reviewable files"
+}

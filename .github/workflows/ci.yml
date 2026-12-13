@@ -1,0 +1,83 @@
+name: R1 foundation checks
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+permissions:
+  contents: read
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: agentops
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: agentops
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U agentops -d agentops"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      APP_ENV: test
+      APP_BASE_URL: http://localhost:3000
+      DATABASE_URL: postgresql+psycopg://agentops:ci-only-password@localhost:5432/agentops
+      TEST_DATABASE_URL: postgresql+psycopg://agentops:ci-only-password@localhost:5432/agentops_test
+      E2E_DATABASE_URL: postgresql+psycopg://agentops:ci-only-password@localhost:5432/agentops_e2e
+      SESSION_SECRET: ci-only-session-secret-not-a-production-credential-123456789
+      DEV_ALLOWED_EMAILS: allowed@gmail.com
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: pip install -r backend/requirements.lock
+      - run: |
+          python - <<'PY'
+          import psycopg
+          with psycopg.connect("postgresql://agentops:ci-only-password@localhost:5432/agentops", autocommit=True) as db:
+              db.execute("CREATE DATABASE agentops_test")
+              db.execute("CREATE DATABASE agentops_e2e")
+              db.execute("CREATE DATABASE agentops_migrations")
+          PY
+      - run: ruff check backend scripts && ruff format --check backend scripts
+      - name: Migration upgrade, schema drift and rollback
+        working-directory: backend
+        run: |
+          alembic upgrade head
+          alembic check
+          alembic downgrade base
+          alembic upgrade head
+      - name: Legacy-data migration preservation
+        run: python scripts/check-migrations.py
+      - name: SQLite unit and integration tests
+        working-directory: backend
+        run: TEST_DATABASE_URL=sqlite:// pytest -q
+      - name: PostgreSQL integration and concurrency tests
+        working-directory: backend
+        run: pytest -q --junitxml=../test-results/backend.xml
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run typecheck && npm run build
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: python scripts/test-e2e.py
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: foundation-evidence
+          path: |
+            docs/evidence/
+            frontend/test-results/
+            test-results/
