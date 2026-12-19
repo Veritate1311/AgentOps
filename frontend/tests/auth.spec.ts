@@ -71,7 +71,16 @@ test("real browser callback, profile, membership gate, logout and expiry", async
   await expect(page).toHaveURL(/\/signin\?error=expired/);
   await page.getByRole("button", { name: "Continue with Google" }).click();
   await expect(page).toHaveURL(/\/workspaces$/);
-  await request.post(`${testBackend}/test-provider/expire`);
-  await page.reload();
-  await expect(page).toHaveURL(/\/signin\?error=expired/);
+  // URL changes before the workspace access requests finish. Wait for their rendered result.
+  await expect(page.getByRole("link", { name: "Open workspace", exact: true })).toBeVisible();
+  expect((await request.post(`${testBackend}/test-provider/expire`)).ok()).toBe(true);
+  // Use the same session cookie in a fresh page: an existing page may also redirect on a 401.
+  // This checks the protected route without racing that redirect against an explicit reload.
+  const expiredPage = await page.context().newPage();
+  try {
+    await expiredPage.goto("/workspaces");
+    await expect(expiredPage).toHaveURL(/\/signin\?error=expired/);
+    await expect(expiredPage.locator("main [role=alert]")).toContainText("session has expired");
+    expect((await expiredPage.request.get("/api/me/workspaces")).status()).toBe(401);
+  } finally { await expiredPage.close(); }
 });

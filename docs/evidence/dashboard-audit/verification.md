@@ -13,3 +13,9 @@ Scope: real workspace dashboard, role-aware sidebar navigation and an admin-scop
 Browser screenshots cover dashboard, audit history, event details, an empty result and a temporary service error, on desktop and mobile. They use isolated test accounts/data and never add demo records to the application database. Existing feature evidence is preserved separately.
 
 No live email send, Microsoft account validation, cloud hosting or production release is claimed. Resend integration remains from Feature 02; real-key inbox delivery still needs its separate check. R1 service credentials/environment configuration and operational release requirements remain outstanding. Main merge requires owner approval.
+
+## CI session-expiry race correction
+
+GitHub Actions push run 50499791188 passed backend/migration/build checks and 23 of 24 browser scenarios, but the desktop expiry test failed with ERR_ABORTED on reload. The test expired the session after only observing the workspace URL, before its client access requests had necessarily settled. A resulting 401 redirect could interrupt the test's explicit reload.
+
+The test now waits for the workspace link, confirms the test-only expiry action succeeds, and opens the protected route in a fresh page sharing the same session cookie. It asserts the expired-session redirect, visible expiry notice and backend 401. No product authentication behavior, timeout, assertion requirement or CI retry policy is relaxed. Local desktop/mobile expiry coverage passed ten repeated scenarios (46.6 seconds). The subsequent commit's GitHub Actions run supplies remote verification.
