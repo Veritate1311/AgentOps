@@ -144,6 +144,7 @@ class WorkspaceInvitation(Base):
 class AuditEvent(Base):
     __tablename__ = "audit_events"
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str | None] = mapped_column(String(36))
     actor_id: Mapped[str | None] = mapped_column(String(36))
     action: Mapped[str] = mapped_column(String(60))
     resource: Mapped[str] = mapped_column(String(100), default="authentication")
@@ -151,4 +152,7 @@ class AuditEvent(Base):
     correlation_id: Mapped[str] = mapped_column(String(36), default=uid)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     details: Mapped[dict | None] = mapped_column(JSON)
-    __table_args__ = (Index("ix_audit_created_at", "created_at"),)
+    __table_args__ = (
+        Index("ix_audit_created_at", "created_at"),
+        Index("ix_audit_workspace_time", "workspace_id", "created_at", "id"),
+    )

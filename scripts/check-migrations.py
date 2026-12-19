@@ -52,6 +52,23 @@ with engine.begin() as db:
             "INSERT INTO memberships (id,user_id,workspace_id,role,status) VALUES ('legacy-membership','legacy-user','legacy-workspace','Workspace admin','active')"
         )
     )
+with engine.begin() as db:
+    for event_id, action, resource in [
+        ("legacy-workspace-audit", "workspace.update", "legacy-workspace"),
+        ("legacy-auth-audit", "auth.login", "authentication"),
+        ("legacy-ambiguous-audit", "auth.login", "legacy-workspace"),
+    ]:
+        db.execute(
+            text(
+                "INSERT INTO audit_events (id,actor_id,action,resource,result,correlation_id,created_at) VALUES (:id,'legacy-user',:action,:resource,'success','legacy-correlation',:time)"
+            ),
+            {
+                "id": event_id,
+                "action": action,
+                "resource": resource,
+                "time": datetime.now(UTC),
+            },
+        )
 alembic("upgrade", "head")
 alembic("check")
 with engine.connect() as db:
@@ -72,6 +89,24 @@ with engine.connect() as db:
         == "Workspace admin"
     )
     assert db.execute(text("SELECT count(*) FROM platform_admins")).scalar_one() == 0
+    assert (
+        db.execute(
+            text(
+                "SELECT workspace_id FROM audit_events WHERE id='legacy-workspace-audit'"
+            )
+        ).scalar_one()
+        == "legacy-workspace"
+    )
+    assert (
+        db.execute(
+            text("SELECT count(*) FROM audit_events WHERE workspace_id IS NULL")
+        ).scalar_one()
+        == 2
+    )
+    assert any(
+        i["name"] == "ix_audit_workspace_time"
+        for i in inspect(db).get_indexes("audit_events")
+    )
     names = {c["name"] for c in inspect(db).get_check_constraints("memberships")}
     assert {"ck_membership_role", "ck_membership_status"} <= names
 alembic("downgrade", "7a4625f04244")
