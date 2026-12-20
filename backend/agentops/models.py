@@ -256,6 +256,7 @@ class PlaygroundRun(Base):
     __table_args__ = (
         UniqueConstraint("session_id", "request_key", name="uq_playground_run_request"),
         UniqueConstraint("session_id", "sequence", name="uq_playground_run_sequence"),
+        Index("ix_playground_runs_owner_time", "workspace_id", "user_id", "started_at", "id"),
         CheckConstraint(
             "status IN ('running','completed','failed','cancelled','interrupted')",
             name="ck_playground_run_status",

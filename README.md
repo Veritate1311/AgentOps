@@ -2,7 +2,7 @@
 
 An internal AI Agent Operations Control Plane, delivered through R1–R10. Agent creation is configuration-based; the full product includes native/BYO registry, execution, deployment, tracing, evaluations, governance and cost control.
 
-**Current development:** R3 Playground initial increment — local LangGraph execution, private pinned sessions, streamed responses, cancellation and saved run results. Live model calls are disabled pending Azure access/usage approval. See [Playground setup](docs/PLAYGROUND.md), [Models](docs/MODELS.md) and [Agent Registry](docs/AGENT_REGISTRY.md). Audit presentation remains deferred; backend recording continues.
+**Current development:** R4 native run investigation — searchable private execution history, recorded usage/failures and exact Playground-session links. See [Runs](docs/RUNS.md). The R3 Playground provides local LangGraph execution, private pinned sessions, streaming, cancellation and saved results. Live model calls are disabled pending Azure access/usage approval. See [Playground setup](docs/PLAYGROUND.md), [Models](docs/MODELS.md) and [Agent Registry](docs/AGENT_REGISTRY.md). Audit presentation remains deferred; backend recording continues.
 
 ## Run locally
 

@@ -4,7 +4,7 @@
 
 Select a native agent and saved draft or version, create a private session, send a test message, receive live streamed text, inspect recorded status/time/reported tokens, reload history and request cancellation. Instructions and model connection configuration are pinned when creating a session. Editing the original draft does not rewrite a session. External agents are excluded until invocation adapters are implemented. Tools and knowledge are not invoked by this graph.
 
-This implements the first R3 execution slice mapped to SRS FR-RT-01–04. It does not complete all R3/full-product runtime requirements: human-decision pause/resume, durable queues, scheduling, webhooks, fallback and distributed workers remain later work. Observability & Runs is next; Playground already persists the basic execution records it will use.
+This implements the first R3 execution slice mapped to SRS FR-RT-01–04. It does not complete all R3/full-product runtime requirements: human-decision pause/resume, durable queues, scheduling, webhooks, fallback and distributed workers remain later work. The initial Observability & Runs investigation view is now implemented over these private execution records; see RUNS.md. Full span tracing remains open.
 
 ## Enablement and cost boundary
 

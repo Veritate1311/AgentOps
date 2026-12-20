@@ -14,7 +14,7 @@ export const productModules = [
     next: "Connect one approved model deployment, then implement and verify one native execution path.",
   },
   {
-    slug: "tools", label: "Tools & Integrations", status: "Planned",
+    slug: "tools", label: "Tools & Integrations", status: "Next",
     summary: "Register capabilities and control which agents may use them.",
     capabilities: ["Built-in, HTTP and database tool registry", "Input/output schemas and credential references", "Per-agent grants and sensitive-action approvals", "Connection health and optional MCP integration"],
     dependency: "Requires a tool contract, secure invocation controls and grants before agents can invoke registered capabilities.",
@@ -35,7 +35,7 @@ export const productModules = [
     next: "Use agent version history now. Deployment execution follows the runtime and environment design.",
   },
   {
-    slug: "runs", label: "Observability & Runs", status: "Next",
+    slug: "runs", label: "Observability & Runs", status: "Partial",
     summary: "Inspect executions, failures, traces and sessions from real runtime data.",
     capabilities: ["Execution search and status filters", "Trace and span detail", "Session, latency and error analysis", "External-agent telemetry coverage"],
     dependency: "Requires recorded executions or authenticated external telemetry. Registered external agents currently report Not connected.",

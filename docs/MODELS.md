@@ -46,6 +46,6 @@ Existing unlinked deployment references remain valid and visible for compatibili
 
 ## Navigation and next increment
 
-The owner's requested modules are visible with explicit statuses. Models and Agents & Registry are working; Playground now supports gated local native execution with private sessions and saved runs; see PLAYGROUND.md. Observability & Runs is next. Tools, Knowledge, Observability, Evaluations, Governance and Cost remain planned. Deployments & Versions is partial: immutable agent configuration versions are available, hosting/promotion/rollback are not. Audit presentation remains deferred and Administration stays in the account menu.
+The owner's requested modules are visible with explicit statuses. Models and Agents & Registry are working; Playground now supports gated local native execution with private sessions and saved runs; see PLAYGROUND.md. Native run investigation is now implemented with private history and details; full span tracing remains open. Tools, Knowledge, Observability, Evaluations, Governance and Cost remain planned. Deployments & Versions is partial: immutable agent configuration versions are available, hosting/promotion/rollback are not. Audit presentation remains deferred and Administration stays in the account menu.
 
 LangGraph is now approved and the first Playground increment is implemented. Live execution still requires real model access and approved usage limits before paid calls. Models acceptance does not authorize those calls or provisioning.
