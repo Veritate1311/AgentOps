@@ -32,3 +32,7 @@ The API returns an explicit safe projection. Arbitrary details, provider payload
 Test actual authorized writes, cross-workspace and lower-role denials, revocation, global-admin non-membership, sensitive-detail exclusion, stable paging/filtering, schema upgrade/backfill/rollback and desktop/mobile browser journeys. Test-only data/providers stay in isolated databases. No live email is sent as part of this increment. The owner-configured Resend key still needs its separately authorized real-provider acceptance test; a domain remains required for other recipients.
 
 No new dependencies, paid infrastructure, runtime, or hosting provider. Local Colima/PostgreSQL are existing development services. Audit browsing adds no retention purge or immutable external audit storage; those deployment decisions remain open.
+
+## Owner revision — audit presentation deferred
+
+The engineering owner has deferred the audit UI until the core platform and its intended audience are defined. Sidebar/dashboard audit links and the technical event feed are removed. Existing /audit page URLs return to the workspace dashboard. Dashboard responses no longer include audit records. Backend recording, storage, restricted internal read APIs and permission/redaction tests remain intact. Historical screenshots describe the earlier implementation, not current navigation. See docs/plans/REFERENCE_DRIVEN_DELIVERY.md for the next proposed registry increment and approval gates.

@@ -4,7 +4,7 @@ export type AuditEvent = {
   changes: Record<string, Record<string, string>>; fieldsChanged: string[]; references: Record<string, string>;
 };
 export type DashboardData = {workspaceId:string; activeMembers:number; pendingInvitations:number|null;
-  invitationsNeedingAttention:number|null; recentActivity:AuditEvent[]; canViewAudit:boolean; asOf:string};
+  invitationsNeedingAttention:number|null; canManageMembers:boolean; asOf:string};
 export const actions: Record<string,string> = {
   "workspace.create":"Workspace created", "workspace.update":"Workspace settings changed",
   "membership.add":"Member added", "membership.change":"Member access changed", "membership.lookup":"Account lookup",

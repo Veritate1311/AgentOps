@@ -63,13 +63,13 @@ def test_real_dashboard_counts_and_redacted_scoped_activity(client, factory, pro
     assert response.status_code == 200
     data = response.json()
     assert data["activeMembers"] == 2 and data["pendingInvitations"] == 2
-    assert data["invitationsNeedingAttention"] == 1 and data["canViewAudit"]
-    assert not {hidden, global_event, old} & {e["id"] for e in data["recentActivity"]}
-    assert data["recentActivity"][0]["workspaceId"] == wid
+    assert data["invitationsNeedingAttention"] == 1 and data["canManageMembers"]
+    assert "recentActivity" not in data
+    assert all(event_id not in response.text for event_id in [hidden, global_event, old])
     member_data = call(client, other, "GET", f"/api/workspaces/{wid}/dashboard").json()
     assert member_data["activeMembers"] == 2
-    assert member_data["pendingInvitations"] is None and member_data["recentActivity"] == []
-    assert not member_data["canViewAudit"]
+    assert member_data["pendingInvitations"] is None and "recentActivity" not in member_data
+    assert not member_data["canManageMembers"]
 
 
 @pytest.mark.parametrize("role", ["Viewer", "Approver", "Agent developer"])

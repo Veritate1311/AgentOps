@@ -11,3 +11,7 @@ Audit responses use a whitelist projection rather than returning raw details. In
 Use keyset pagination on (created_at, id) with scope/filter-bound cursor validation and a fixed browser-selected time window. This avoids new dependencies and preserves membership revocation checks. Retention, external immutable storage and global audit administration remain later approved operational decisions.
 
 See [the implementation plan](../plans/R1-feature-03-dashboard-audit.md) for requirements and verification.
+
+## Owner revision — audit presentation deferred
+
+The engineering owner has deferred the audit UI until the core platform and its intended audience are defined. Sidebar/dashboard audit links and the technical event feed are removed. Existing /audit page URLs return to the workspace dashboard. Dashboard responses no longer include audit records. Backend recording, storage, restricted internal read APIs and permission/redaction tests remain intact. Historical screenshots describe the earlier implementation, not current navigation. See docs/plans/REFERENCE_DRIVEN_DELIVERY.md for the next proposed registry increment and approval gates.

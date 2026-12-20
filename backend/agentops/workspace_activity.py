@@ -1,6 +1,6 @@
 """Workspace dashboard and read-only, explicitly scoped audit evidence."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -90,7 +90,7 @@ def activity_router(authenticated, audit):
             .join(User, Membership.user_id == User.id)
             .where(Membership.workspace_id == wid, Membership.status == "active", User.active.is_(True))
         )
-        pending, attention, recent = None, None, []
+        pending, attention = None, None
         if admin:
             active_invites = [
                 WorkspaceInvitation.workspace_id == wid,
@@ -105,21 +105,12 @@ def activity_router(authenticated, audit):
                     *active_invites, WorkspaceInvitation.email_status.in_(["failed", "unknown", "restricted"])
                 )
             )
-            rows = db.execute(
-                select(AuditEvent, User)
-                .outerjoin(User, User.id == AuditEvent.actor_id)
-                .where(AuditEvent.workspace_id == wid, AuditEvent.created_at >= current - timedelta(days=7))
-                .order_by(AuditEvent.created_at.desc(), AuditEvent.id.desc())
-                .limit(5)
-            ).all()
-            recent = [event_json(e, actor) for e, actor in rows]
         result = {
             "workspaceId": w.id,
             "activeMembers": members,
             "pendingInvitations": pending,
             "invitationsNeedingAttention": attention,
-            "recentActivity": recent,
-            "canViewAudit": admin,
+            "canManageMembers": admin,
             "asOf": current,
         }
         db.commit()
