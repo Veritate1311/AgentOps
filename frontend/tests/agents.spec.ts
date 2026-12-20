@@ -1,0 +1,114 @@
+import {test,expect,Page,APIRequestContext} from "@playwright/test";
+import fs from "node:fs/promises";
+import path from "node:path";
+async function setup(page:Page,request:APIRequestContext) {
+ await request.post("http://localhost:8000/test-provider/reset");
+ await page.goto("/signin");await page.getByRole("button",{name:"Continue with Google"}).click();
+ await expect(page).toHaveURL(/\/onboarding$/);await page.getByRole("button",{name:"Continue to workspaces"}).click();
+ await page.getByRole("link",{name:"Create workspace",exact:true}).click();
+ await page.getByLabel("Workspace name",{exact:true}).fill("Legal operations");
+ await page.getByRole("button",{name:"Create workspace",exact:true}).click();await page.getByRole("link",{name:"Open workspace",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"Legal operations",exact:true})).toBeVisible();
+ const wid=new URL(page.url()).pathname.split("/").at(-1)!;
+ await page.goto(`/workspaces/${wid}/agents`);await expect(page.getByRole("heading",{name:"Agents",exact:true})).toBeVisible();
+ return wid;
+}
+async function shot(page:Page,name:string,project:string) {
+ await fs.mkdir(path.resolve("../docs/evidence/agent-registry"),{recursive:true});
+ await page.evaluate(()=>{if(document.activeElement instanceof HTMLElement)document.activeElement.blur();window.scrollTo(0,0);});
+ await page.screenshot({path:path.resolve(`../docs/evidence/agent-registry/${name}-${project}.png`),fullPage:true});
+}
+test.beforeEach(()=>test.skip(process.env.AGENTOPS_E2E!=="1","Requires guarded isolated backend"));
+
+test("native draft, immutable snapshots, comparison, conflict and external registration",async({page,request},info)=>{
+ const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));
+ const wid=await setup(page,request);
+ await page.getByRole("link",{name:"Create agent",exact:false}).first().click();
+ await expect(page.getByRole("heading",{name:"Create native agent"})).toBeVisible();
+ await page.getByLabel("Agent name",{exact:true}).fill("Contract analysis");
+ await page.getByRole("textbox",{name:"Description",exact:true}).fill("Review contract terms and risks.");
+ await page.getByLabel("Tags (optional)").fill("legal, contracts");
+ await page.getByRole("button",{name:"Continue",exact:true}).click();
+ await page.getByRole("textbox",{name:"Instructions",exact:true}).fill("Review the supplied contract and cite evidence.");
+ await page.getByLabel("Model deployment reference",{exact:false}).fill("legal-model-deployment");
+ await shot(page,"native-configuration",info.project.name);
+ await page.getByRole("button",{name:"Continue",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"Review native agent"})).toBeVisible();
+ await page.getByRole("button",{name:"Save draft",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"Contract analysis",exact:true})).toBeVisible();
+ const aid=new URL(page.url()).pathname.split("/").at(-1)!;
+ await expect(page.getByText("Configuration only",{exact:true})).toBeVisible();
+ await shot(page,"native-overview",info.project.name);
+ await page.getByRole("button",{name:"Versions",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"No versions yet"})).toBeVisible();
+ await page.getByRole("button",{name:"Create version",exact:true}).click();
+ await page.getByLabel("Version note (optional)").fill("Initial contract instructions");
+ await page.getByRole("button",{name:"Save version",exact:true}).click();
+ await expect(page.getByRole("status")).toContainText("Version v1 created");
+ await page.getByRole("button",{name:"Configuration",exact:true}).click();
+ await page.getByRole("textbox",{name:"Instructions",exact:true}).fill("Review contracts, cite clauses and flag missing evidence.");
+ await page.getByRole("button",{name:"Save configuration",exact:true}).click();
+ await expect(page.getByRole("status")).toContainText("Configuration saved");
+ await page.getByRole("button",{name:"Versions",exact:true}).click();
+ await page.getByRole("button",{name:"Create version",exact:true}).click();
+ await page.getByLabel("Version note (optional)").fill("Evidence requirements");
+ await page.getByRole("button",{name:"Save version",exact:true}).click();
+ await expect(page.getByRole("status")).toContainText("Version v2 created");
+ await expect(page.getByRole("table",{name:"Agent version history"})).toContainText("Initial contract instructions");
+ await page.getByRole("button",{name:"Compare",exact:true}).click();
+ await expect(page.getByRole("table",{name:"Configuration differences"})).toContainText("configuration.instructions");
+ await expect(page.getByRole("table",{name:"Configuration differences"})).toContainText("flag missing evidence");
+ await shot(page,"version-comparison",info.project.name);
+ const auth=await(await page.request.get("/api/auth/session")).json();
+ const before=await(await page.request.get(`/api/workspaces/${wid}/agents/${aid}`)).json();
+ const configBody={name:before.name,description:"Concurrent update",kind:"native",native:before.configuration,risk:before.risk,tags:before.tags,lifecycle:before.lifecycle,expected_revision:before.revision};
+ await page.getByRole("button",{name:"Configuration",exact:true}).click();
+ expect((await page.request.patch(`/api/workspaces/${wid}/agents/${aid}`,{headers:{Origin:"http://localhost:3000","X-CSRF-Token":auth.csrfToken},data:configBody})).status()).toBe(200);
+ await page.getByRole("textbox",{name:"Description",exact:true}).fill("Stale edit");
+ await page.getByRole("button",{name:"Save configuration",exact:true}).click();
+ await expect(page.locator("main").getByRole("alert")).toContainText("This agent changed");
+ page.once("dialog",d=>d.accept());await page.getByRole("button",{name:"Reload latest",exact:true}).click();
+ await expect(page.getByRole("textbox",{name:"Description",exact:true})).toHaveValue("Concurrent update");
+ await page.goto(`/workspaces/${wid}/agents`);
+ await page.getByRole("link",{name:"Register external agent",exact:true}).click();
+ await page.getByLabel("Agent name",{exact:true}).fill("Legal research");await page.getByRole("button",{name:"Continue",exact:true}).click();
+ await page.getByLabel("Framework (optional)").fill("Custom Python");await page.getByLabel("Platform (optional)").fill("Existing Azure app");
+ await page.getByLabel("Declared endpoint (optional)").fill("https://agents.example.test/research");
+ await page.getByRole("checkbox",{name:"traces",exact:true}).check();await page.getByRole("checkbox",{name:"usage",exact:true}).check();
+ await page.getByRole("button",{name:"Continue",exact:true}).click();await page.getByRole("button",{name:"Register agent",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"Legal research",exact:true})).toBeVisible();
+ await expect(page.getByText("Not connected",{exact:true})).toBeVisible();
+ await expect(page.getByText("Not enforced",{exact:true})).toBeVisible();
+ await shot(page,"external-overview",info.project.name);
+ await page.goto(`/workspaces/${wid}/agents`);
+ await expect(page.getByRole("table",{name:"Workspace agents"})).toContainText("Contract analysis");
+ await expect(page.getByRole("table",{name:"Workspace agents"})).toContainText("Legal research");
+ await shot(page,"registry",info.project.name);
+ await page.getByRole("combobox",{name:"Type",exact:true}).selectOption("external");await page.getByRole("button",{name:"Apply filters",exact:true}).click();
+ await expect(page.getByRole("table",{name:"Workspace agents"})).not.toContainText("Contract analysis");
+ await page.getByLabel("Search agents",{exact:true}).fill("nonexistent");await page.getByRole("button",{name:"Apply filters",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"No agents found",exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);
+ expect(errors).toEqual([]);
+});
+
+test("viewer reads registry and saved configurations but cannot create or edit",async({page,request,browser},info)=>{
+ const wid=await setup(page,request);
+ await request.post("http://localhost:8000/test-provider/register-colleague");
+ const auth=await(await page.request.get("/api/auth/session")).json();const headers={Origin:"http://localhost:3000","X-CSRF-Token":auth.csrfToken};
+ const users=await(await page.request.get(`/api/workspaces/${wid}/eligible-users?email=member%40example.test`)).json();
+ expect((await page.request.post(`/api/workspaces/${wid}/members`,{headers,data:{user_id:users.users[0].id,role:"Viewer"}})).status()).toBe(201);
+ const a=await page.request.post(`/api/workspaces/${wid}/agents`,{headers,data:{name:"Due diligence",kind:"native",native:{instructions:"Review evidence",model_reference:"legal-model"},request_id:crypto.randomUUID()}});
+ expect(a.status()).toBe(201);const agent=await a.json();
+ const context=await browser.newContext({baseURL:"http://localhost:3000",viewport:page.viewportSize()!,isMobile:info.project.name==="mobile"});
+ try {
+  await context.request.post("http://localhost:8000/test-provider/member-session");const member=await context.newPage();
+  await member.goto(`/workspaces/${wid}/agents`);await expect(member.getByRole("table",{name:"Workspace agents"})).toContainText("Due diligence");
+  await expect(member.getByRole("link",{name:/Create agent/})).toHaveCount(0);
+  await member.goto(`/workspaces/${wid}/agents/${agent.id}`);await expect(member.getByRole("heading",{name:"Due diligence",exact:true})).toBeVisible();
+  await member.getByRole("button",{name:"Configuration",exact:true}).click();
+  await expect(member.getByRole("textbox",{name:"Instructions",exact:true})).toBeDisabled();await expect(member.getByRole("button",{name:"Save configuration",exact:true})).toHaveCount(0);
+  await shot(member,"viewer-configuration",info.project.name);
+  await member.goto(`/workspaces/${wid}/agents/new`);await expect(member).toHaveURL(/\/access-denied$/);
+ } finally {await context.close();}
+});

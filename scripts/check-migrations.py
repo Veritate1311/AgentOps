@@ -109,6 +109,38 @@ with engine.connect() as db:
     )
     names = {c["name"] for c in inspect(db).get_check_constraints("memberships")}
     assert {"ck_membership_role", "ck_membership_status"} <= names
+# The version guard is part of the real PostgreSQL migration, not test-only ORM metadata.
+with engine.begin() as db:
+    db.execute(
+        text("""INSERT INTO agents (id,workspace_id,owner_id,created_by,name,normalized_name,description,kind,risk,lifecycle,tags,configuration,revision,latest_version,request_key,creation_fingerprint,created_at,updated_at)
+        VALUES ('migration-agent','legacy-workspace','legacy-user','legacy-user','Migrated agent','migrated agent','','native','low','draft','[]','{}',1,1,'migration-request','fingerprint',:time,:time)"""),
+        {"time": datetime.now(UTC)},
+    )
+    db.execute(
+        text("""INSERT INTO agent_versions (id,agent_id,number,schema_version,snapshot,note,created_by,created_at,request_key,request_fingerprint)
+        VALUES ('migration-version','migration-agent',1,1,'{}','Original','legacy-user',:time,'version-request','fingerprint')"""),
+        {"time": datetime.now(UTC)},
+    )
+from sqlalchemy.exc import DBAPIError
+
+try:
+    with engine.begin() as db:
+        db.execute(
+            text(
+                "UPDATE agent_versions SET note='Tampered' WHERE id='migration-version'"
+            )
+        )
+except DBAPIError:
+    pass
+else:
+    raise AssertionError("Version update trigger did not protect immutable snapshot")
+with engine.connect() as db:
+    assert (
+        db.execute(
+            text("SELECT note FROM agent_versions WHERE id='migration-version'")
+        ).scalar_one()
+        == "Original"
+    )
 alembic("downgrade", "7a4625f04244")
 with engine.connect() as db:
     assert db.execute(text("SELECT count(*) FROM users")).scalar_one() == 1

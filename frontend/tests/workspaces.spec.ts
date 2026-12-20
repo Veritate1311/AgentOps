@@ -21,7 +21,7 @@ async function menu(page: Page, link: string) {
   if (await page.getByRole("button", { name: "Toggle navigation" }).isVisible())
     await page.getByRole("button", { name: "Toggle navigation" }).click();
   const options = page.getByRole("navigation", { name: "Account options" });
-  if (!await options.isVisible()) await page.getByRole("button", { name: "Browser Test User Admin", exact: true }).click();
+  if (!await options.isVisible()) await page.getByRole("button", { name: "Account menu", exact: true }).click();
   await options.getByRole("link", { name: link, exact: true }).click();
   const close = page.getByRole("button", { name: "Close navigation" });
   if (await close.isVisible()) await close.click();

@@ -2,7 +2,7 @@
 
 An internal AI Agent Operations Control Plane, delivered through R1–R10. Agent creation is configuration-based; the full product includes native/BYO registry, execution, deployment, tracing, evaluations, governance and cost control.
 
-**Current development:** R1 Feature 03 — workspace dashboard and audit viewer, built on authentication, workspaces, permissions and Resend invitations. Production application lives in `frontend/` and `backend/`. The historical browser-local prototype remains in `wireframe/` and is not an authentication implementation.
+**Current development:** R2 Agents & Registry — native drafts, external metadata registration and immutable configuration versions, built on authenticated workspaces and invitations. See [Agent Registry](docs/AGENT_REGISTRY.md). Audit presentation is deferred by owner direction; backend recording remains intact.
 
 ## Run locally
 
@@ -69,4 +69,4 @@ Feature 02 implementation was explicitly authorized with Microsoft live verifica
 
 Invitation email delivery can be enabled through Resend, including account-email-only testing without a domain. See [email setup](docs/EMAIL_DELIVERY.md). Outbound sending is disabled by default; no secret is stored in frontend configuration.
 
-Dashboard and audit review: [Feature 03 guide](docs/DASHBOARD_AUDIT.md). It uses recorded workspace data and admin-scoped audit evidence; it does not mark all R1 requirements or later agent capabilities complete.
+Dashboard and audit history: [Feature 03 guide](docs/DASHBOARD_AUDIT.md). The dashboard uses recorded workspace data. Audit presentation is deferred; backend recording continues. Later release capabilities remain in scope.

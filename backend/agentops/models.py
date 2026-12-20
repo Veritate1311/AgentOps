@@ -156,3 +156,55 @@ class AuditEvent(Base):
         Index("ix_audit_created_at", "created_at"),
         Index("ix_audit_workspace_time", "workspace_id", "created_at", "id"),
     )
+
+
+class Agent(Base):
+    __tablename__ = "agents"
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "normalized_name", name="uq_agent_workspace_name"),
+        UniqueConstraint("workspace_id", "request_key", name="uq_agent_creation_request"),
+        CheckConstraint("kind IN ('native','external')", name="ck_agent_kind"),
+        CheckConstraint("risk IN ('low','medium','high')", name="ck_agent_risk"),
+        CheckConstraint(
+            "(kind='native' AND lifecycle IN ('draft','archived')) OR (kind='external' AND lifecycle IN ('registered','archived'))",
+            name="ck_agent_lifecycle",
+        ),
+        CheckConstraint("revision >= 1 AND latest_version >= 0", name="ck_agent_revision"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"), index=True)
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    created_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    name: Mapped[str] = mapped_column(String(100))
+    normalized_name: Mapped[str] = mapped_column(String(400))
+    description: Mapped[str] = mapped_column(String(1000), default="")
+    kind: Mapped[str] = mapped_column(String(20))
+    risk: Mapped[str] = mapped_column(String(20))
+    lifecycle: Mapped[str] = mapped_column(String(20))
+    tags: Mapped[list] = mapped_column(JSON)
+    configuration: Mapped[dict] = mapped_column(JSON)
+    revision: Mapped[int] = mapped_column(default=1)
+    latest_version: Mapped[int] = mapped_column(default=0)
+    request_key: Mapped[str] = mapped_column(String(36))
+    creation_fingerprint: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class AgentVersion(Base):
+    __tablename__ = "agent_versions"
+    __table_args__ = (
+        UniqueConstraint("agent_id", "number", name="uq_agent_version_number"),
+        UniqueConstraint("agent_id", "request_key", name="uq_agent_version_request"),
+        CheckConstraint("number >= 1 AND schema_version = 1", name="ck_agent_version_number"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    agent_id: Mapped[str] = mapped_column(ForeignKey("agents.id"), index=True)
+    number: Mapped[int] = mapped_column()
+    schema_version: Mapped[int] = mapped_column(default=1)
+    snapshot: Mapped[dict] = mapped_column(JSON)
+    note: Mapped[str] = mapped_column(String(500), default="")
+    created_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    request_key: Mapped[str] = mapped_column(String(36))
+    request_fingerprint: Mapped[str] = mapped_column(String(64))

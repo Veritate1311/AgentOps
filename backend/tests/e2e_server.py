@@ -23,7 +23,17 @@ from sqlalchemy import select
 
 from agentops import main, workspaces, email_delivery
 from agentops.database import factory
-from agentops.models import Membership, PlatformAdmin, Session, User, Workspace, WorkspaceInvitation, now
+from agentops.models import (
+    Agent,
+    AgentVersion,
+    Membership,
+    PlatformAdmin,
+    Session,
+    User,
+    Workspace,
+    WorkspaceInvitation,
+    now,
+)
 from agentops.bootstrap_admin import appoint
 
 if main.cfg.app_env != "test" or not main.cfg.database_url.endswith("/agentops_e2e"):
@@ -132,6 +142,8 @@ def reset():
     email_test_state.update(mode="disabled", result="accepted")
     with factory() as db:
         for model in [
+            AgentVersion,
+            Agent,
             WorkspaceInvitation,
             Membership,
             Session,
