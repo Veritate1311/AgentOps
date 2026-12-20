@@ -208,3 +208,27 @@ class AgentVersion(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     request_key: Mapped[str] = mapped_column(String(36))
     request_fingerprint: Mapped[str] = mapped_column(String(64))
+
+
+class ModelConnection(Base):
+    __tablename__ = "model_connections"
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "normalized_name", name="uq_model_workspace_name"),
+        UniqueConstraint("workspace_id", "request_key", name="uq_model_creation_request"),
+        CheckConstraint("revision >= 1", name="ck_model_revision"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"), index=True)
+    created_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    name: Mapped[str] = mapped_column(String(100))
+    normalized_name: Mapped[str] = mapped_column(String(400))
+    endpoint: Mapped[str] = mapped_column(String(255))
+    deployment: Mapped[str] = mapped_column(String(128))
+    model_label: Mapped[str] = mapped_column(String(100), default="")
+    credential_reference: Mapped[str] = mapped_column(String(80), default="")
+    enabled: Mapped[bool] = mapped_column(default=True)
+    revision: Mapped[int] = mapped_column(default=1)
+    request_key: Mapped[str] = mapped_column(String(36))
+    creation_fingerprint: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

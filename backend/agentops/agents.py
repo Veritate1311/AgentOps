@@ -14,7 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session as DBSession
 
 from .database import get_db
-from .models import Agent, AgentVersion, Membership, User, Workspace, now
+from .models import Agent, AgentVersion, Membership, ModelConnection, User, Workspace, now
 
 
 class StrictModel(BaseModel):
@@ -23,7 +23,9 @@ class StrictModel(BaseModel):
 
 class NativeConfiguration(StrictModel):
     instructions: str = Field(min_length=1, max_length=20000)
-    model_reference: str = Field(min_length=1, max_length=120)
+    model_reference: str = Field(default="", max_length=128)
+    model_connection_id: UUID | None = None
+    model_connection_revision: int | None = Field(default=None, ge=1)
     temperature: float = Field(default=0.2, ge=0, le=2, allow_inf_nan=False)
     max_output_tokens: int = Field(default=2048, ge=1, le=32000, strict=True)
 
@@ -93,6 +95,8 @@ class AgentFields(StrictModel):
             self.kind == "external" and (self.external is None or self.native is not None)
         ):
             raise ValueError("Provide only the configuration for the selected agent type")
+        if self.native and not self.native.model_reference and not self.native.model_connection_id:
+            raise ValueError("Select a model connection or provide a legacy model reference")
         return self
 
 
@@ -254,6 +258,22 @@ def agent_router(authenticated, audit):
         )
         if collision:
             raise HTTPException(409, "An agent with this name already exists in this workspace")
+        config = (body.native if body.kind == "native" else body.external).model_dump(mode="json")
+        if body.native and body.native.model_connection_id:
+            connection = db.scalar(
+                select(ModelConnection).where(
+                    ModelConnection.id == str(body.native.model_connection_id),
+                    ModelConnection.workspace_id == wid,
+                )
+            )
+            current_id = existing.configuration.get("model_connection_id") if existing else None
+            if not connection or (not connection.enabled and current_id != connection.id):
+                raise HTTPException(422, "Select an enabled model connection in this workspace")
+            config["model_reference"] = connection.deployment
+            config["model_connection_revision"] = connection.revision
+        elif body.native:
+            config.pop("model_connection_id", None)
+            config.pop("model_connection_revision", None)
         values = {
             "name": body.name,
             "normalized_name": body.name.casefold(),
@@ -261,9 +281,7 @@ def agent_router(authenticated, audit):
             "owner_id": owner,
             "risk": body.risk,
             "tags": body.tags,
-            "configuration": (body.native if body.kind == "native" else body.external).model_dump(
-                mode="json"
-            ),
+            "configuration": config,
         }
         if existing:
             for k, v in values.items():

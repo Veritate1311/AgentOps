@@ -4,7 +4,7 @@
 
 Engineering owner directs accelerated development using established reference platforms, preserving existing work, approved stack and palette. Audit UI is explicitly deferred until the core platform and its audience are defined; backend evidence recording is retained. This document is an implementation proposal, not a claim that referenced capabilities already work in AgentOps or a production readiness certification.
 
-Reviewed in order: Product Overview v0.3, BRD, PRD, SRS, original Architecture Decision Register, Delivery Plan, current approved ADRs and implementation. Existing authenticated workspaces, roles, invitations, Resend integration and dashboard are the starting milestone. Microsoft live authentication and Resend real-inbox verification remain outstanding. New registry/model/runtime/integration data paths are not yet implemented.
+Reviewed in order: Product Overview v0.3, BRD, PRD, SRS, original Architecture Decision Register, Delivery Plan, current approved ADRs and implementation. Existing authenticated workspaces, roles, invitations, Resend integration and dashboard are the starting milestone. Microsoft live authentication and Resend real-inbox verification remain outstanding. Registry/configuration/immutable versions are implemented and verified in commit f611ed5. Models connection metadata is now implemented under owner-approved ADR-009; live runtime and integration data paths remain unimplemented.
 
 Full documented R1–R10 delivery cannot responsibly be guaranteed in two days. Treat two days as a timebox for a narrow pilot; the full product scope remains intact. No cloud purchase/provisioning or paid model calls are authorized by this proposal.
 
@@ -42,7 +42,7 @@ The AWS repository explicitly says it is a sample, not intended for production u
 | Audit Logs | Deferred by owner | Audience-specific design later | FR-PF-04/06 recording remains; present categories/filters/audience postponed |
 | Administration | Existing profile-menu workspace settings/members | Agent 365 | Keep contextual settings in profile menu; separate platform-admin area requires approved global-admin scope |
 
-Do not activate empty navigation destinations to imply completed modules. Retain approved navy/lavender tokens and familiar tables, forms, drawers, status chips and context selectors. Native creation remains configuration-based, without a workflow canvas. Proposed merged navigation labels are design reconciliation; they do not change release acceptance or authorize new infrastructure.
+Owner update, 20 December 2026: show the requested modules in navigation now. Each destination explicitly states its implemented/planned status and dependencies; these planning screens must not imply completed operational functionality. Retain approved navy/lavender tokens and familiar tables, forms, drawers, status chips and context selectors. Native creation remains configuration-based, without a workflow canvas. Proposed merged navigation labels are design reconciliation; they do not change release acceptance or authorize new infrastructure.
 
 ## Next proposed vertical feature: Agent registry and configuration
 

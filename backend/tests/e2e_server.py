@@ -24,6 +24,7 @@ from sqlalchemy import select
 from agentops import main, workspaces, email_delivery
 from agentops.database import factory
 from agentops.models import (
+    ModelConnection,
     Agent,
     AgentVersion,
     Membership,
@@ -144,6 +145,7 @@ def reset():
         for model in [
             AgentVersion,
             Agent,
+            ModelConnection,
             WorkspaceInvitation,
             Membership,
             Session,

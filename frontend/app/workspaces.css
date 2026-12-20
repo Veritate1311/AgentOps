@@ -160,3 +160,22 @@ dialog::backdrop { background: #19254366; }
 .registry-filters .button-row { grid-column:2 / -1; justify-content:flex-end; align-self:center; flex-wrap:nowrap; }
 .registry-filters > .checkbox-label { align-self:center; }
 @media(max-width:760px) { .registry-filters .button-row { grid-column:auto; justify-content:flex-start; flex-wrap:wrap; } }
+
+.product-sidebar > nav { min-height:0; overflow-y:auto; flex:1; padding-bottom:16px; }
+.product-sidebar > .profile-area { flex-shrink:0; padding-top:12px; }
+.product-sidebar nav a.module-nav-link { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.module-nav-link > span { min-width:0; }
+.module-status { font-size:10px; font-weight:500; color:var(--muted); border:1px solid var(--border); border-radius:5px; padding:2px 5px; white-space:nowrap; }
+.module-status.next { background:var(--selection); color:var(--primary); }
+.module-overview { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+.module-capabilities { padding-left:22px; margin:24px 0; display:grid; gap:18px; line-height:1.6; }
+.module-copy { line-height:1.75; margin:20px 0; }
+.module-progress { margin-top:22px; }
+@media(max-width:760px) { .module-overview { grid-template-columns:minmax(0,1fr); } }
+.model-editor,.model-list { margin-top:24px; }
+.model-editor fieldset { display:grid; gap:20px; }
+.model-editor label small { color:var(--muted); font-weight:400; line-height:1.6; }
+.model-search { display:flex; align-items:end; gap:16px; }
+.model-search label { display:grid; gap:8px; flex:1; font-size:13px; font-weight:600; }
+.model-search input { width:100%; min-width:0; border:1px solid var(--border); border-radius:8px; padding:12px; background:var(--surface); color:var(--text); }
+@media(max-width:760px) { .model-search { flex-wrap:wrap; } .model-search label { flex-basis:100%; } .model-search input { font-size:16px; } }

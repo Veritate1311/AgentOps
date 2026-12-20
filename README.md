@@ -2,7 +2,7 @@
 
 An internal AI Agent Operations Control Plane, delivered through R1–R10. Agent creation is configuration-based; the full product includes native/BYO registry, execution, deployment, tracing, evaluations, governance and cost control.
 
-**Current development:** R2 Agents & Registry — native drafts, external metadata registration and immutable configuration versions, built on authenticated workspaces and invitations. See [Agent Registry](docs/AGENT_REGISTRY.md). Audit presentation is deferred by owner direction; backend recording remains intact.
+**Current development:** R2 Agents & Registry plus Models & Model Management — native drafts, external metadata, immutable versions and workspace-scoped Azure deployment connection configuration, built on authenticated workspaces and invitations. See [Models setup](docs/MODELS.md). See [Agent Registry](docs/AGENT_REGISTRY.md). Audit presentation is deferred by owner direction; backend recording remains intact.
 
 ## Run locally
 

@@ -23,6 +23,7 @@ from .models import AuditEvent, AuthTransaction, Identity, Membership, Session, 
 from .workspaces import workspace_router
 from .workspace_activity import activity_router
 from .agents import agent_router
+from .model_connections import model_router
 
 cfg = settings()
 app = FastAPI(title="AgentOps", docs_url=None, redoc_url=None, openapi_url=None)
@@ -433,3 +434,5 @@ def workspace_access(
 app.include_router(workspace_router(authenticated, audit))
 app.include_router(activity_router(authenticated, audit))
 app.include_router(agent_router(authenticated, audit))
+
+app.include_router(model_router(authenticated, audit))

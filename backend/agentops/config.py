@@ -5,7 +5,7 @@ from urllib.parse import urlparse
 from email.utils import parseaddr
 import re
 
-from pydantic import Field, model_validator
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     google_workspace_domains: str = ""
     dev_allowed_emails: str = ""
     email_delivery_mode: Literal["disabled", "resend_test", "resend"] = "disabled"
+    model_credential_bindings: dict[str, dict[str, SecretStr]] = Field(default_factory=dict, repr=False)
     resend_api_key: str = Field(default="", repr=False)
     email_from: str = "AgentOps <onboarding@resend.dev>"
     resend_test_recipient: str = ""
