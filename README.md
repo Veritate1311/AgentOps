@@ -2,7 +2,7 @@
 
 An internal AI Agent Operations Control Plane, delivered through R1–R10. Agent creation is configuration-based; the full product includes native/BYO registry, execution, deployment, tracing, evaluations, governance and cost control.
 
-**Current development:** R2 Agents & Registry plus Models & Model Management — native drafts, external metadata, immutable versions and workspace-scoped Azure deployment connection configuration, built on authenticated workspaces and invitations. See [Models setup](docs/MODELS.md). See [Agent Registry](docs/AGENT_REGISTRY.md). Audit presentation is deferred by owner direction; backend recording remains intact.
+**Current development:** R3 Playground initial increment — local LangGraph execution, private pinned sessions, streamed responses, cancellation and saved run results. Live model calls are disabled pending Azure access/usage approval. See [Playground setup](docs/PLAYGROUND.md), [Models](docs/MODELS.md) and [Agent Registry](docs/AGENT_REGISTRY.md). Audit presentation remains deferred; backend recording continues.
 
 ## Run locally
 

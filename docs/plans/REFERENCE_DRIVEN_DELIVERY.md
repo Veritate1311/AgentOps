@@ -4,7 +4,7 @@
 
 Engineering owner directs accelerated development using established reference platforms, preserving existing work, approved stack and palette. Audit UI is explicitly deferred until the core platform and its audience are defined; backend evidence recording is retained. This document is an implementation proposal, not a claim that referenced capabilities already work in AgentOps or a production readiness certification.
 
-Reviewed in order: Product Overview v0.3, BRD, PRD, SRS, original Architecture Decision Register, Delivery Plan, current approved ADRs and implementation. Existing authenticated workspaces, roles, invitations, Resend integration and dashboard are the starting milestone. Microsoft live authentication and Resend real-inbox verification remain outstanding. Registry/configuration/immutable versions are implemented and verified in commit f611ed5. Models connection metadata is now implemented under owner-approved ADR-009; live runtime and integration data paths remain unimplemented.
+Reviewed in order: Product Overview v0.3, BRD, PRD, SRS, original Architecture Decision Register, Delivery Plan, current approved ADRs and implementation. Existing authenticated workspaces, roles, invitations, Resend integration and dashboard are the starting milestone. Microsoft live authentication and Resend real-inbox verification remain outstanding. Registry/configuration/immutable versions are implemented and verified in commit f611ed5. Models connection metadata is implemented under owner-approved ADR-009. The initial local native Playground is implemented under ADR-010; live Azure verification, hosted observability and external integration paths remain outstanding.
 
 Full documented R1–R10 delivery cannot responsibly be guaranteed in two days. Treat two days as a timebox for a narrow pilot; the full product scope remains intact. No cloud purchase/provisioning or paid model calls are authorized by this proposal.
 
@@ -88,6 +88,8 @@ Day 2: target ONE approved execution path: native Playground against one configu
 Daily cadence: one or two meaningful vertical slices, reusable components/API patterns, incremental conventional commits and CI; acceptance includes success, denial and failure paths plus browser evidence. Keep demo/sample data separate and explicitly labeled. Existing work is not restarted.
 
 ## Decisions needing owner approval before the corresponding implementation
+
+Decision tracker update, 20 December 2026: registry/versioning, the Models provider/credential contract and local LangGraph are now approved and implemented. Phoenix integration, paid usage limits, hosting and the later integration contracts remain open; historical proposal bullets below describe their original review gates.
 
 - Approve this registry/version data model and role matrix before the major new feature (Agents.md workflow steps 3–5).
 - Confirm the two-day pilot's execution path and whether BYO metadata registration is prioritized ahead of its original R10 release.

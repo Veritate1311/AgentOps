@@ -232,3 +232,48 @@ class ModelConnection(Base):
     creation_fingerprint: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class PlaygroundSession(Base):
+    __tablename__ = "playground_sessions"
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "user_id", "request_key", name="uq_playground_session_request"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"), index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    agent_id: Mapped[str] = mapped_column(ForeignKey("agents.id"))
+    model_id: Mapped[str] = mapped_column(ForeignKey("model_connections.id"))
+    title: Mapped[str] = mapped_column(String(120))
+    configuration: Mapped[dict] = mapped_column(JSON)
+    request_key: Mapped[str] = mapped_column(String(36))
+    creation_fingerprint: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class PlaygroundRun(Base):
+    __tablename__ = "playground_runs"
+    __table_args__ = (
+        UniqueConstraint("session_id", "request_key", name="uq_playground_run_request"),
+        UniqueConstraint("session_id", "sequence", name="uq_playground_run_sequence"),
+        CheckConstraint(
+            "status IN ('running','completed','failed','cancelled','interrupted')",
+            name="ck_playground_run_status",
+        ),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    session_id: Mapped[str] = mapped_column(ForeignKey("playground_sessions.id"), index=True)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"), index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    sequence: Mapped[int] = mapped_column()
+    request_key: Mapped[str] = mapped_column(String(36))
+    prompt: Mapped[str] = mapped_column(String(8000))
+    output: Mapped[str] = mapped_column(String(32000), default="")
+    usage: Mapped[dict] = mapped_column(JSON, default=dict)
+    status: Mapped[str] = mapped_column(String(20), default="running")
+    error_code: Mapped[str] = mapped_column(String(40), default="")
+    cancel_requested: Mapped[bool] = mapped_column(default=False)
+    duration_ms: Mapped[int | None] = mapped_column()
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    heartbeat_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

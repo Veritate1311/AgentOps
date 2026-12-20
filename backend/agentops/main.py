@@ -24,6 +24,7 @@ from .workspaces import workspace_router
 from .workspace_activity import activity_router
 from .agents import agent_router
 from .model_connections import model_router
+from .playground import playground_router
 
 cfg = settings()
 app = FastAPI(title="AgentOps", docs_url=None, redoc_url=None, openapi_url=None)
@@ -112,7 +113,11 @@ def provider_client(provider):
 async def security_headers(request, call_next):
     request.state.correlation_id = str(uuid4())
     response = await call_next(request)
-    response.headers["Cache-Control"] = "no-store"
+    response.headers["Cache-Control"] = (
+        "no-store, no-transform"
+        if response.headers.get("content-type", "").startswith("text/event-stream")
+        else "no-store"
+    )
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["X-Request-ID"] = request.state.correlation_id
@@ -436,3 +441,5 @@ app.include_router(activity_router(authenticated, audit))
 app.include_router(agent_router(authenticated, audit))
 
 app.include_router(model_router(authenticated, audit))
+
+app.include_router(playground_router(authenticated, audit))

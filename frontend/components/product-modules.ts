@@ -7,7 +7,7 @@ export const productModules = [
     next: "Approve the Azure OpenAI connection design, then build the persisted catalog and agent model selection.",
   },
   {
-    slug: "playground", label: "Playground", status: "Next",
+    slug: "playground", label: "Playground", status: "Available",
     summary: "Test saved agent configurations and inspect real responses.",
     capabilities: ["Agent and version selection", "Conversation sessions and streamed responses", "Run status, errors and cancellation", "Latency, token usage and recorded costs"],
     dependency: "Requires model connections and an approved native runtime. Saving an agent draft does not enable execution.",
@@ -35,7 +35,7 @@ export const productModules = [
     next: "Use agent version history now. Deployment execution follows the runtime and environment design.",
   },
   {
-    slug: "runs", label: "Observability & Runs", status: "Planned",
+    slug: "runs", label: "Observability & Runs", status: "Next",
     summary: "Inspect executions, failures, traces and sessions from real runtime data.",
     capabilities: ["Execution search and status filters", "Trace and span detail", "Session, latency and error analysis", "External-agent telemetry coverage"],
     dependency: "Requires recorded executions or authenticated external telemetry. Registered external agents currently report Not connected.",

@@ -17,7 +17,7 @@ test("module navigation distinguishes planned functionality and keeps account ac
   await page.getByRole("link", { name: "Open workspace", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Platform review", exact: true })).toBeVisible();
   const base = new URL(page.url()).pathname;
-  for (const module of productModules.filter(module => module.slug !== "models")) {
+  for (const module of productModules.filter(module => !["models","playground"].includes(module.slug))) {
     const toggle = page.getByRole("button", { name: "Toggle navigation", exact: true });
     if (await toggle.isVisible() && await toggle.getAttribute("aria-expanded") !== "true") await toggle.click();
     const link = page.getByRole("navigation", { name: "Workspace navigation", exact: true }).getByRole("link", { name: `${module.label} ${module.status}`, exact: true });
@@ -31,8 +31,8 @@ test("module navigation distinguishes planned functionality and keeps account ac
     await expect(page.locator("main .notice")).toContainText(module.slug === "deployments" ? "Deployment actions are not implemented yet" : "not implemented yet");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   }
-  await page.goto(`${base}/playground`);
-  await expect(page.getByRole("heading", { name: "Playground", exact: true })).toBeVisible();
+  await page.goto(`${base}/runs`);
+  await expect(page.getByRole("heading", { name: "Observability & Runs", exact: true })).toBeVisible();
   const toggle = page.getByRole("button", { name: "Toggle navigation", exact: true });
   if (await toggle.isVisible()) await toggle.click();
   await page.getByRole("button", { name: "Account menu", exact: true }).click();

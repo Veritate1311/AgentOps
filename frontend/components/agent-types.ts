@@ -4,7 +4,7 @@ export type AgentRecord = {
   risk:"low"|"medium"|"high"; tags:string[]; lifecycle:"draft"|"registered"|"archived";
   configuration:Record<string,unknown>; revision:number; latestVersion:number|null; canEdit:boolean;
   hasUnversionedChanges:boolean; createdAt:string; updatedAt:string;
-  coverage:"not_connected"|"configuration_only"; executionEnabled:false; telemetryVerified:false; policyEnforcement:"not_enforced";
+  coverage:"not_connected"|"configuration_only"; executionEnabled:boolean; telemetryVerified:false; policyEnforcement:"not_enforced";
 };
 export type AgentSnapshot = {name:string;description:string;kind:AgentKind;ownerId:string;risk:string;tags:string[];configuration:Record<string,unknown>};
 export type VersionSummary = {id:string;agentId:string;number:number;schemaVersion:number;note:string;createdBy:string;createdAt:string;status:"snapshot";validation:string};

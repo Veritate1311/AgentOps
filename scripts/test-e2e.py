@@ -38,6 +38,7 @@ env = {
     "AGENTOPS_E2E": "1",
     "EMAIL_DELIVERY_MODE": "disabled",
     "MODEL_CREDENTIAL_BINDINGS": "{}",
+    "PLAYGROUND_ENABLED": "false",
     "RESEND_API_KEY": "",
     "RESEND_TEST_RECIPIENT": "",
     "BACKEND_URL": "http://127.0.0.1:8000",

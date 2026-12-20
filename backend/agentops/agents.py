@@ -14,6 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session as DBSession
 
 from .database import get_db
+from .config import settings
 from .models import Agent, AgentVersion, Membership, ModelConnection, User, Workspace, now
 
 
@@ -190,6 +191,27 @@ def agent_router(authenticated, audit):
             if a.latest_version
             else None
         )
+        connection = (
+            db.get(ModelConnection, a.configuration.get("model_connection_id"))
+            if a.kind == "native" and a.configuration.get("model_connection_id")
+            else None
+        )
+        credential = (
+            settings().model_credential_bindings.get(a.workspace_id, {}).get(connection.credential_reference)
+            if connection
+            else None
+        )
+        executable = bool(
+            edit
+            and settings().playground_enabled
+            and a.lifecycle == "draft"
+            and connection
+            and connection.enabled
+            and connection.workspace_id == a.workspace_id
+            and connection.revision == a.configuration.get("model_connection_revision")
+            and credential
+            and credential.get_secret_value().strip()
+        )
         return {
             "id": a.id,
             "workspaceId": a.workspace_id,
@@ -203,7 +225,7 @@ def agent_router(authenticated, audit):
             "canEdit": edit,
             "hasUnversionedChanges": latest is None or latest.snapshot != snapshot(a),
             "coverage": "not_connected" if a.kind == "external" else "configuration_only",
-            "executionEnabled": False,
+            "executionEnabled": executable,
             "telemetryVerified": False,
             "policyEnforcement": "not_enforced",
         }

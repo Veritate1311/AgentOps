@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     google_workspace_domains: str = ""
     dev_allowed_emails: str = ""
     email_delivery_mode: Literal["disabled", "resend_test", "resend"] = "disabled"
+    playground_enabled: bool = False
+    playground_max_output_tokens: int = Field(default=512, ge=1, le=2048)
+    playground_timeout_seconds: int = Field(default=45, ge=1, le=60)
     model_credential_bindings: dict[str, dict[str, SecretStr]] = Field(default_factory=dict, repr=False)
     resend_api_key: str = Field(default="", repr=False)
     email_from: str = "AgentOps <onboarding@resend.dev>"
