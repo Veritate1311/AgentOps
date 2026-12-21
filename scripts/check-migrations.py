@@ -141,6 +141,31 @@ with engine.connect() as db:
         ).scalar_one()
         == "Original"
     )
+# Tool schema versions have their own real database immutability guard.
+with engine.begin() as db:
+    db.execute(
+        text("""INSERT INTO tools (id,workspace_id,owner_id,created_by,name,normalized_name,description,kind,risk,effect,enabled,version,input_schema,output_schema,configuration,request_key,creation_fingerprint,created_at,updated_at)
+    VALUES ('migration-tool','legacy-workspace','legacy-user','legacy-user','Clock','clock','','builtin','low','read_only',true,1,'{}','{}','{}','tool-request','fingerprint',:time,:time)"""),
+        {"time": datetime.now(UTC)},
+    )
+    db.execute(
+        text("""INSERT INTO tool_versions (id,tool_id,number,snapshot,created_by,created_at)
+    VALUES ('migration-tool-version','migration-tool',1,'{}','legacy-user',:time)"""),
+        {"time": datetime.now(UTC)},
+    )
+try:
+    with engine.begin() as db:
+        db.execute(
+            text(
+                "UPDATE tool_versions SET snapshot=CAST(:value AS JSON) WHERE id='migration-tool-version'"
+            ),
+            {"value": '{"changed":true}'},
+        )
+except DBAPIError:
+    pass
+else:
+    raise AssertionError("Tool version snapshot was mutable")
+
 alembic("downgrade", "7a4625f04244")
 with engine.connect() as db:
     assert db.execute(text("SELECT count(*) FROM users")).scalar_one() == 1

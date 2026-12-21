@@ -26,6 +26,7 @@ from .agents import agent_router
 from .model_connections import model_router
 from .playground import playground_router
 from .observability import observability_router
+from .tools_catalog import tool_router
 
 cfg = settings()
 app = FastAPI(title="AgentOps", docs_url=None, redoc_url=None, openapi_url=None)
@@ -446,3 +447,5 @@ app.include_router(model_router(authenticated, audit))
 app.include_router(playground_router(authenticated, audit))
 
 app.include_router(observability_router(authenticated, audit))
+
+app.include_router(tool_router(authenticated, audit))

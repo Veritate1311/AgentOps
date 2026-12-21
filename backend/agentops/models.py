@@ -278,3 +278,81 @@ class PlaygroundRun(Base):
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     heartbeat_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Tool(Base):
+    __tablename__ = "tools"
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "normalized_name", name="uq_tool_workspace_name"),
+        UniqueConstraint("workspace_id", "request_key", name="uq_tool_creation_request"),
+        CheckConstraint("kind IN ('builtin','http','database','knowledge','mcp')", name="ck_tool_kind"),
+        CheckConstraint("risk IN ('low','medium','high') AND version >= 1", name="ck_tool_risk_version"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"), index=True)
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    created_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    name: Mapped[str] = mapped_column(String(100))
+    normalized_name: Mapped[str] = mapped_column(String(400))
+    description: Mapped[str] = mapped_column(String(1000), default="")
+    kind: Mapped[str] = mapped_column(String(20))
+    risk: Mapped[str] = mapped_column(String(20))
+    effect: Mapped[str] = mapped_column(String(20))
+    enabled: Mapped[bool] = mapped_column(default=True)
+    version: Mapped[int] = mapped_column(default=1)
+    input_schema: Mapped[dict] = mapped_column(JSON)
+    output_schema: Mapped[dict] = mapped_column(JSON)
+    configuration: Mapped[dict] = mapped_column(JSON)
+    request_key: Mapped[str] = mapped_column(String(36))
+    creation_fingerprint: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class ToolVersion(Base):
+    __tablename__ = "tool_versions"
+    __table_args__ = (UniqueConstraint("tool_id", "number", name="uq_tool_version_number"),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    tool_id: Mapped[str] = mapped_column(ForeignKey("tools.id"), index=True)
+    number: Mapped[int] = mapped_column()
+    snapshot: Mapped[dict] = mapped_column(JSON)
+    created_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class ToolGrant(Base):
+    __tablename__ = "tool_grants"
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "tool_id", "agent_id", name="uq_tool_agent_grant"),
+        CheckConstraint(
+            "revision >= 1 AND tool_version >= 1 AND max_argument_bytes BETWEEN 128 AND 16384",
+            name="ck_tool_grant_limits",
+        ),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"), index=True)
+    tool_id: Mapped[str] = mapped_column(ForeignKey("tools.id"))
+    agent_id: Mapped[str] = mapped_column(ForeignKey("agents.id"))
+    tool_version: Mapped[int] = mapped_column()
+    enabled: Mapped[bool] = mapped_column(default=True)
+    max_argument_bytes: Mapped[int] = mapped_column(default=8192)
+    revision: Mapped[int] = mapped_column(default=1)
+    updated_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class ToolTest(Base):
+    __tablename__ = "tool_tests"
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "user_id", "request_key", name="uq_tool_test_request"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"), index=True)
+    tool_id: Mapped[str] = mapped_column(ForeignKey("tools.id"))
+    agent_id: Mapped[str] = mapped_column(ForeignKey("agents.id"))
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    tool_version: Mapped[int] = mapped_column()
+    request_key: Mapped[str] = mapped_column(String(36))
+    request_fingerprint: Mapped[str] = mapped_column(String(64))
+    result: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

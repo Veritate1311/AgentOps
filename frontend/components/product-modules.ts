@@ -14,14 +14,14 @@ export const productModules = [
     next: "Connect one approved model deployment, then implement and verify one native execution path.",
   },
   {
-    slug: "tools", label: "Tools & Integrations", status: "Next",
+    slug: "tools", label: "Tools & Integrations", status: "Partial",
     summary: "Register capabilities and control which agents may use them.",
     capabilities: ["Built-in, HTTP and database tool registry", "Input/output schemas and credential references", "Per-agent grants and sensitive-action approvals", "Connection health and optional MCP integration"],
     dependency: "Requires a tool contract, secure invocation controls and grants before agents can invoke registered capabilities.",
     next: "Implement the tool catalog and grants, then introduce a controlled invocation path.",
   },
   {
-    slug: "knowledge", label: "Knowledge", status: "Planned",
+    slug: "knowledge", label: "Knowledge", status: "Next",
     summary: "Manage approved sources for access-aware agent retrieval.",
     capabilities: ["Sources and document uploads", "Ingestion jobs and failure details", "Source permissions and provenance", "Retrieval testing and agent attachments"],
     dependency: "Requires approved storage/index services, ingestion and source access controls. No knowledge index is provisioned yet.",

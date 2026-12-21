@@ -27,6 +27,10 @@ from agentops import main, workspaces, email_delivery, native_runtime
 from agentops.database import factory
 from agentops.models import (
     ModelConnection,
+    Tool,
+    ToolVersion,
+    ToolGrant,
+    ToolTest,
     PlaygroundSession,
     PlaygroundRun,
     Agent,
@@ -149,6 +153,10 @@ def reset():
     email_test_state.update(mode="disabled", result="accepted")
     with factory() as db:
         for model in [
+            ToolTest,
+            ToolGrant,
+            ToolVersion,
+            Tool,
             PlaygroundRun,
             PlaygroundSession,
             AgentVersion,
