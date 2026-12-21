@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError } from "./api";
+import { createKnowledgeRequestIds } from "./knowledge-utils";
 
 export function useKnowledgeRead<T>(path: string | null) {
   const [refresh, setRefresh] = useState(0);
@@ -26,19 +27,16 @@ export function useKnowledgeAction() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const locked = useRef(false), alive = useRef(false);
-  const request = useRef<{ body: string; id: string } | null>(null);
+  const requests = useRef<ReturnType<typeof createKnowledgeRequestIds> | null>(null);
+  if (!requests.current) requests.current = createKnowledgeRequestIds();
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
-  function requestId(body: unknown) {
-    const signature = JSON.stringify(body);
-    if (request.current?.body !== signature) request.current = { body: signature, id: crypto.randomUUID() };
-    return request.current.id;
-  }
+  function requestId(body: unknown) { return requests.current!.forBody(body); }
   async function run<T>(action: () => Promise<T>, onSuccess: (result: T) => void) {
     if (locked.current) return;
     locked.current = true; setBusy(true); setError(null);
     try {
       const result = await action();
-      if (alive.current) { request.current = null; onSuccess(result); }
+      if (alive.current) { requests.current!.clear(); onSuccess(result); }
     } catch (error) {
       if (alive.current) setError(error instanceof Error ? error : new Error("The request could not be completed. Please retry."));
     } finally {
@@ -50,3 +48,20 @@ export function useKnowledgeAction() {
 }
 
 export const accessLost = (error: Error | null) => error instanceof ApiError && [401, 403, 404].includes(error.status);
+
+
+export function useUnsavedKnowledgeChanges(dirty: boolean) {
+  useEffect(() => {
+    if (!dirty) return;
+    function leaving(event: BeforeUnloadEvent) { event.preventDefault(); event.returnValue = ""; }
+    function followLink(event: MouseEvent) {
+      const anchor = event.target instanceof Element ? event.target.closest("a[href]") : null;
+      if (!(anchor instanceof HTMLAnchorElement) || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+      if (anchor.href === window.location.href) return;
+      if (!window.confirm("Discard unsaved source settings?")) { event.preventDefault(); event.stopImmediatePropagation(); }
+    }
+    window.addEventListener("beforeunload", leaving);
+    document.addEventListener("click", followLink, true);
+    return () => { window.removeEventListener("beforeunload", leaving); document.removeEventListener("click", followLink, true); };
+  }, [dirty]);
+}

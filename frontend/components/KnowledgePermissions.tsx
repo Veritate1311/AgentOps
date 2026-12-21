@@ -5,6 +5,7 @@ import type { Member } from "./Members";
 import type { GrantPage, SourceGrant } from "./knowledge-types";
 import { useKnowledgeAction, useKnowledgeRead } from "./knowledge-hooks";
 import { KnowledgeError, KnowledgePagination } from "./KnowledgeShared";
+import { findKnowledgeGrant } from "./knowledge-utils";
 
 export default function KnowledgePermissions({ workspaceId, base, onChange }: { workspaceId: string; base: string; onChange: () => void }) {
   const [offset, setOffset] = useState(0), [userId, setUserId] = useState("");
@@ -20,15 +21,11 @@ export default function KnowledgePermissions({ workspaceId, base, onChange }: { 
     setSelection({ userId, grant: null, loading: !!userId, error: null });
     action.clearError();
     if (userId) void (async () => {
-      let offset = 0, found: SourceGrant | null = null;
-      while (!cancelled) {
-        const page = await api<GrantPage>(`${base}/grants?limit=100&offset=${offset}`);
-        found = page.grants.find(grant => grant.userId === userId) || null;
-        if (found || page.grants.length === 0 || offset + page.grants.length >= page.total) break;
-        offset += page.grants.length;
-      }
+      const found = await findKnowledgeGrant(
+        offset => api<GrantPage>(`${base}/grants?limit=100&offset=${offset}`), userId, () => cancelled,
+      );
       if (!cancelled) {
-        setSelection({ userId, grant: found, loading: false, error: null });
+        setSelection({ userId, grant: found ?? null, loading: false, error: null });
         setAccess(found?.access || "reader"); setEnabled(found?.enabled ?? true);
       }
     })().catch(error => { if (!cancelled) setSelection({ userId, grant: null, loading: false, error: error instanceof Error ? error : new Error("Could not load this member’s grant.") }); });

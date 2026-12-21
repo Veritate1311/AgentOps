@@ -1,4 +1,4 @@
-import type { IngestionStatus } from "./knowledge-types";
+import type { GrantPage, IngestionStatus, SourceGrant } from "./knowledge-types";
 
 export const knowledgePath = (workspaceId: string, sourceId?: string) =>
   `/api/workspaces/${encodeURIComponent(workspaceId)}/knowledge/sources${sourceId ? `/${encodeURIComponent(sourceId)}` : ""}`;
@@ -37,4 +37,34 @@ export async function encodeKnowledgeFile(file: File) {
     binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192));
   }
   return btoa(binary);
+}
+
+
+export function createKnowledgeRequestIds(makeId: () => string = () => crypto.randomUUID()) {
+  let request: { body: string; id: string } | null = null;
+  return {
+    forBody(body: unknown) {
+      const signature = JSON.stringify(body);
+      if (request?.body !== signature) request = { body: signature, id: makeId() };
+      return request.id;
+    },
+    clear() { request = null; },
+  };
+}
+
+export async function findKnowledgeGrant(
+  loadPage: (offset: number) => Promise<GrantPage>,
+  userId: string,
+  cancelled: () => boolean,
+): Promise<SourceGrant | null | undefined> {
+  let offset = 0;
+  while (!cancelled()) {
+    const page = await loadPage(offset);
+    if (cancelled()) return undefined;
+    const grant = page.grants.find(item => item.userId === userId);
+    if (grant) return grant;
+    if (page.grants.length === 0 || offset + page.grants.length >= page.total) return null;
+    offset += page.grants.length;
+  }
+  return undefined;
 }

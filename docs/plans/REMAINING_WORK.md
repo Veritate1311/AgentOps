@@ -1,12 +1,12 @@
-# Remaining AgentOps work — 21 December 2026
+# Remaining AgentOps work — 22 December 2026
 
-After the initial Knowledge backend, **11 major implementation workstreams remain**. This is an engineering grouping of the full product backlog, including completion of partial modules. Each workstream requires smaller scoped increments; it is not a count of tickets or an estimate of equal effort.
+After the Knowledge UI/backend increment, **11 major implementation workstreams remain**. This is an engineering grouping of the full product backlog, including completion of partial modules. Each workstream requires smaller scoped increments; it is not a count of tickets or an estimate of equal effort.
 
 The full baseline remains Product Overview v0.3, BRD, PRD, SRS, Architecture Decision Register and Delivery Plan. A completed initial increment is not full-release acceptance. End-to-end functional testing will follow feature completion by owner direction; backend/migration/build checks continue during implementation.
 
 | # | Remaining workstream | Current starting point and remaining behavior |
 | --- | --- | --- |
-| 1 | Knowledge UI and complete agent RAG | Backend source grants, versioned text ingestion, lexical search and citations exist. Build UI, agent/version attachments, runtime retrieval with answer citations, approved semantic/hybrid retrieval, broader parsing/connectors, freshness/retention and retrieval evaluation. |
+| 1 | Complete agent RAG | Source/document/permission/retrieval/citation UI and backend exist; browser acceptance remains deferred. Build agent/version attachments, runtime retrieval with answer citations, approved semantic/hybrid retrieval, broader parsing/connectors, freshness/retention and retrieval evaluation. |
 | 2 | Tool invocation and MCP | Catalog, versions, native grants and two manual local built-ins exist. Build mediated HTTP/data/knowledge invocation, credential custody, timeouts/retries/side-effect controls, runtime tool calling and authorized MCP connections/discovery. |
 | 3 | Governance, guardrails and approvals | Workspace/source/tool access checks exist. Build policy definitions/versioning, exact-action approval queue and controlled resume, safety/DLP/PII controls, autonomy boundaries and kill switch. |
 | 4 | Phoenix observability and telemetry | Private native run history, summaries and persisted details exist. Add real OTel/Phoenix spans, trace investigation/correlation, external telemetry contracts, redaction, comparisons/replay/export and operational alerts. |

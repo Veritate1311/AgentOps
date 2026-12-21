@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { encodeKnowledgeFile, validateKnowledgeFile, knowledgeHref, knowledgePath } from "../components/knowledge-utils.ts";
+import { encodeKnowledgeFile, validateKnowledgeFile, knowledgeHref, knowledgePath, createKnowledgeRequestIds, findKnowledgeGrant } from "../components/knowledge-utils.ts";
 
 const file = (content, name = "handbook.md") => new File([content], name);
 
@@ -37,4 +37,47 @@ test("invalid UTF-8 and non-readable/control-only content is rejected", async ()
 test("route helpers keep supplied IDs within their URL segments", () => {
   assert.equal(knowledgePath("workspace/one", "source?other=1"), "/api/workspaces/workspace%2Fone/knowledge/sources/source%3Fother%3D1");
   assert.equal(knowledgeHref("workspace/one", "source?other=1"), "/workspaces/workspace%2Fone/knowledge/source%3Fother%3D1");
+});
+
+
+test("a transport retry retains its UUID until confirmed success or changed input", () => {
+  let sequence = 0;
+  const requests = createKnowledgeRequestIds(() => `request-${++sequence}`);
+  const body = { expected_revision: 1, content_base64: "cHJpdmF0ZQ==" };
+  const first = requests.forBody(body);
+  // Retrying after a lost response must recover the original backend attempt.
+  assert.equal(requests.forBody({ ...body }), first);
+  assert.equal(sequence, 1);
+  assert.notEqual(requests.forBody({ ...body, expected_revision: 2 }), first);
+  const second = requests.forBody({ ...body, expected_revision: 2 });
+  requests.clear();
+  assert.notEqual(requests.forBody({ ...body, expected_revision: 2 }), second);
+});
+
+test("member lookup finds an existing grant beyond the first 100 records", async () => {
+  const grants = Array.from({ length: 205 }, (_, number) => ({ userId: `member-${number}`, access: "reader", enabled: true, revision: number + 1 }));
+  const offsets = [];
+  const found = await findKnowledgeGrant(async offset => {
+    offsets.push(offset);
+    return { grants: grants.slice(offset, offset + 100), total: grants.length };
+  }, "member-204", () => false);
+  assert.equal(found.revision, 205);
+  assert.deepEqual(offsets, [0, 100, 200]);
+});
+
+test("empty or shortened grant pages stop lookup safely", async () => {
+  let calls = 0;
+  assert.equal(await findKnowledgeGrant(async () => { calls++; return { grants: [], total: 100 }; }, "absent", () => false), null);
+  assert.equal(calls, 1);
+  assert.equal(await findKnowledgeGrant(async () => ({ grants: [{ userId: "another", access: "reader", enabled: true, revision: 1 }], total: 1 }), "absent", () => false), null);
+});
+
+test("a cancelled or denied lookup cannot publish an old member grant", async () => {
+  let cancelled = true, calls = 0;
+  const load = async () => { calls++; cancelled = true; return { grants: [{ userId: "old-member", access: "contributor", enabled: true, revision: 7 }], total: 1 }; };
+  assert.equal(await findKnowledgeGrant(load, "old-member", () => cancelled), undefined);
+  assert.equal(calls, 0);
+  cancelled = false;
+  assert.equal(await findKnowledgeGrant(load, "old-member", () => cancelled), undefined);
+  await assert.rejects(() => findKnowledgeGrant(async () => { throw new Error("Access denied"); }, "member", () => false), /Access denied/);
 });

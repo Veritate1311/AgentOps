@@ -2,7 +2,7 @@
 
 An internal AI Agent Operations Control Plane, delivered through R1–R10. Agent creation is configuration-based; the full product includes native/BYO registry, execution, deployment, tracing, evaluations, governance and cost control.
 
-**Current development:** initial R6 Knowledge backend — source grants, versioned text ingestion, PostgreSQL lexical search and citations. Knowledge UI and agent RAG integration remain pending. See [Knowledge](docs/KNOWLEDGE.md), [remaining work](docs/plans/REMAINING_WORK.md), [Tools](docs/TOOLS.md) and [Runs](docs/RUNS.md). Live model calls remain disabled pending access/usage approval; audit presentation stays deferred.
+**Current development:** initial R6 Knowledge UI and backend — source permissions, document uploads/history/reindexing, PostgreSQL keyword retrieval and exact citations. Native agent attachments and automatic RAG remain pending; browser/E2E acceptance is deferred. See [Knowledge](docs/KNOWLEDGE.md), [remaining work](docs/plans/REMAINING_WORK.md), [Tools](docs/TOOLS.md) and [Runs](docs/RUNS.md). Live model calls remain disabled pending access/usage approval; audit presentation stays deferred.
 
 ## Run locally
 
