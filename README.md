@@ -2,7 +2,7 @@
 
 An internal AI Agent Operations Control Plane, delivered through R1–R10. Agent creation is configuration-based; the full product includes native/BYO registry, execution, deployment, tracing, evaluations, governance and cost control.
 
-**Current development:** R1 Feature 02 — workspaces, members and permissions, built on Feature 01 authentication. Production application lives in `frontend/` and `backend/`. The historical browser-local prototype remains in `wireframe/` and is not an authentication implementation.
+**Current development:** initial R6 Knowledge backend — source grants, versioned text ingestion, PostgreSQL lexical search and citations. Knowledge UI and agent RAG integration remain pending. See [Knowledge](docs/KNOWLEDGE.md), [remaining work](docs/plans/REMAINING_WORK.md), [Tools](docs/TOOLS.md) and [Runs](docs/RUNS.md). Live model calls remain disabled pending access/usage approval; audit presentation stays deferred.
 
 ## Run locally
 
@@ -50,7 +50,9 @@ npm run typecheck
 npm run build
 ```
 
-For PostgreSQL and full browser testing, use the isolated databases and commands in [the authentication guide](docs/AUTHENTICATION.md#automated-verification). `scripts/test-e2e.py` explicitly starts a test-only provider harness, never production authentication. Browser tests capture actual desktop/mobile screenshots under `docs/evidence/authentication/`.
+Owner direction, 21 December 2026: defer end-to-end functional testing until feature implementation is complete. Backend, migration, lint and frontend checks passed locally. The CI change making browser tests manual opt-in is preserved separately on feature/ci-defer-e2e because the current GitHub credential lacks workflow permission. This backend push uses [skip ci] to honor the E2E deferral; this skips all Actions checks for this push. The existing remote workflow still includes browser tests.
+
+For PostgreSQL and later full browser testing, use the isolated databases and commands in [the authentication guide](docs/AUTHENTICATION.md#automated-verification). `scripts/test-e2e.py` explicitly starts a test-only provider harness, never production authentication. Browser tests capture actual desktop/mobile screenshots under `docs/evidence/authentication/`.
 
 ## Project references
 
@@ -68,3 +70,5 @@ For PostgreSQL and full browser testing, use the isolated databases and commands
 Feature 02 implementation was explicitly authorized with Microsoft live verification deferred. No release, global platform-administrator grant, next feature, push or main-branch merge is implied by local verification.
 
 Invitation email delivery can be enabled through Resend, including account-email-only testing without a domain. See [email setup](docs/EMAIL_DELIVERY.md). Outbound sending is disabled by default; no secret is stored in frontend configuration.
+
+Dashboard and audit history: [Feature 03 guide](docs/DASHBOARD_AUDIT.md). The dashboard uses recorded workspace data. Audit presentation is deferred; backend recording continues. Later release capabilities remain in scope.

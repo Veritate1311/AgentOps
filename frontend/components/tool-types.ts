@@ -1,0 +1,9 @@
+export type ToolKind="builtin"|"http"|"database"|"knowledge"|"mcp";
+export type ToolRecord={id:string;workspaceId:string;name:string;description:string;owner_id:string;ownerName:string;kind:ToolKind;risk:string;effect:string;enabled:boolean;version:number;input_schema:Record<string,unknown>;output_schema:Record<string,unknown>;configuration:Record<string,string>;canManage:boolean;canTest:boolean;approvalRequired:boolean;health:string;playgroundInvocationEnabled:false};
+export type Grant={id:string;agentId:string;agentName:string;toolVersion:number;enabled:boolean;maxArgumentBytes:number;revision:number;state:string};
+export type ToolDetailData={tool:ToolRecord;grants:Grant[]};
+export type ToolPage={tools:ToolRecord[];total:number;canManage:boolean};
+export const toolKinds:ToolKind[]=["builtin","http","database","knowledge","mcp"];
+export const kindLabel=(kind:string)=>({builtin:"Built-in",http:"HTTP",database:"Database",knowledge:"Knowledge",mcp:"MCP"}[kind]||kind);
+export const pretty=(value:unknown)=>JSON.stringify(value,null,2);
+export const objectSchema={type:"object",properties:{},additionalProperties:false};

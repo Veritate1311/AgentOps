@@ -12,6 +12,8 @@ os.environ.update(
         "GOOGLE_CLIENT_ID": "",
         "GOOGLE_CLIENT_SECRET": "",
         "EMAIL_DELIVERY_MODE": "disabled",
+        "MODEL_CREDENTIAL_BINDINGS": "{}",
+        "PLAYGROUND_ENABLED": "false",
         "RESEND_API_KEY": "",
         "RESEND_TEST_RECIPIENT": "",
     }

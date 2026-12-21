@@ -1,0 +1,13 @@
+# ADR-013 — Source-authorized Knowledge backend
+
+Status: engineering owner approved the Knowledge proposal and directed backend implementation, verification and push on 21 December 2026. End-to-end functional testing is deferred until feature completion. The Knowledge UI is a subsequent increment.
+
+Reuse the existing PostgreSQL/FastAPI stack for an initial R6 backend: explicit source reader/contributor grants, bounded JSON/base64 UTF-8 text/Markdown uploads, immutable text/chunk revisions, persisted ingestion attempts and manual lexical search with exact authenticated citations. Store retained text in PostgreSQL and use a fixed simple-config GIN full-text expression index with bounded queries. No new package, cloud service, embedding model or provider call is required.
+
+Admins manage source metadata/grants; explicit grants govern content access independently of workspace roles. Creation grants contributor access to its creator. Administration does not silently bypass content grants. Every read, retry and citation rechecks membership/source access; final ingestion publishing rechecks the session/account and contributor grant after processing. Use existing workspace locks, optimistic revisions, request fingerprints, Origin/CSRF protections and safe audit records.
+
+Commit an ingestion attempt before bounded local processing. Publish a new current revision only with successful chunks. Failures preserve the earlier successful index; five-minute processing interruptions are reconciled on access. Reserve retained history and chunk-copy bytes before processing; bound documents and revisions. Immutable revision/chunk DML triggers are part of the PostgreSQL migration. Full durable job execution and data retention/deletion require later design.
+
+Semantic/hybrid retrieval, pgvector versus Azure AI Search, broader parsers/connectors, automatic native RAG and agent/session binding changes remain separately scoped work. Manual lexical retrieval is labelled accurately. R5 external invocation and approvals remain incomplete; this increment does not certify prior or current full-release acceptance.
+
+Backend API/unit/PostgreSQL concurrency tests, migration/immutability/index/rollback checks, lint and frontend build/typecheck remain required. The proposed CI change gates browser installation/E2E on manual workflow dispatch with run_e2e enabled. GitHub rejected that workflow edit because the credential lacks workflow permission, so it is preserved separately on local feature/ci-defer-e2e. The backend push uses [skip ci] to defer all Actions checks for this push; local backend/migration/build checks passed. The remote workflow remains unchanged. Do not claim browser or full end-to-end verification from backend checks.

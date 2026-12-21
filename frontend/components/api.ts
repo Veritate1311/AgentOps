@@ -19,6 +19,6 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
   }
   return response.json();
 }
-export type WorkspaceInfo = { id: string; name: string; description: string; role: string | null; canEnter: boolean; canManage: boolean; createdAt: string };
+export type WorkspaceInfo = { id: string; name: string; description: string; role: string | null; canEnter: boolean; canManage: boolean; canViewAudit: boolean; createdAt: string };
 export type Permissions = { platformAdmin: boolean; canCreateWorkspace: boolean; workspaceRoles: string[] };
 export const roles = ["Workspace admin", "Agent developer", "Approver", "Viewer"];

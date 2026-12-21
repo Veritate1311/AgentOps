@@ -21,6 +21,13 @@ from .database import get_db
 from .models import AuditEvent, AuthTransaction, Identity, Membership, Session, User, Workspace, now
 
 from .workspaces import workspace_router
+from .workspace_activity import activity_router
+from .agents import agent_router
+from .model_connections import model_router
+from .playground import playground_router
+from .observability import observability_router
+from .knowledge import knowledge_router
+from .tools_catalog import tool_router
 
 cfg = settings()
 app = FastAPI(title="AgentOps", docs_url=None, redoc_url=None, openapi_url=None)
@@ -57,9 +64,18 @@ def aware(value):
     return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
 
 
-def audit(db, request, action, result, actor=None, resource="authentication", details=None):
+def audit(
+    db, request, action, result, actor=None, resource="authentication", details=None, workspace_id=None
+):
+    from uuid import UUID
+
+    try:
+        workspace_id = str(UUID(str(workspace_id))) if workspace_id else None
+    except ValueError:
+        workspace_id = None
     db.add(
         AuditEvent(
+            workspace_id=workspace_id,
             actor_id=actor,
             action=action,
             result=result,
@@ -100,7 +116,11 @@ def provider_client(provider):
 async def security_headers(request, call_next):
     request.state.correlation_id = str(uuid4())
     response = await call_next(request)
-    response.headers["Cache-Control"] = "no-store"
+    response.headers["Cache-Control"] = (
+        "no-store, no-transform"
+        if response.headers.get("content-type", "").startswith("text/event-stream")
+        else "no-store"
+    )
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["X-Request-ID"] = request.state.correlation_id
@@ -401,10 +421,18 @@ def workspace_access(
         )
     )
     if not user.onboarded or not member:
-        audit(db, request, "auth.workspace_access", "denied", user.id, "workspace_access")
+        audit(
+            db,
+            request,
+            "auth.workspace_access",
+            "denied",
+            user.id,
+            "workspace_access",
+            workspace_id=workspace_id,
+        )
         db.commit()
         raise HTTPException(403, "Workspace access denied")
-    audit(db, request, "auth.workspace_access", "success", user.id, workspace_id)
+    audit(db, request, "auth.workspace_access", "success", user.id, workspace_id, workspace_id=workspace_id)
     db.commit()
     return {"workspaceId": workspace_id, "role": member.role}
 
@@ -412,3 +440,15 @@ def workspace_access(
 # Compose feature routers using the existing authentication boundary.
 
 app.include_router(workspace_router(authenticated, audit))
+app.include_router(activity_router(authenticated, audit))
+app.include_router(agent_router(authenticated, audit))
+
+app.include_router(model_router(authenticated, audit))
+
+app.include_router(playground_router(authenticated, audit))
+
+app.include_router(observability_router(authenticated, audit))
+
+app.include_router(tool_router(authenticated, audit))
+
+app.include_router(knowledge_router(authenticated, audit))

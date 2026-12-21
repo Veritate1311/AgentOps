@@ -110,3 +110,7 @@ Invitations expire after seven days and may be revoked. Acceptance checks the in
 Delivery is **in-app by default**, with optional Resend email delivery. Without a domain, configure development-only Resend test sending to your Resend account email; other recipients remain in-app only. With a verified domain, normal sending can be enabled. Emails link to the application, not a bearer acceptance endpoint. Provider acceptance is distinguished from confirmed delivery. See [EMAIL_DELIVERY.md](EMAIL_DELIVERY.md) for setup, safe retries and remaining release requirements.
 
 The workspace selector lives in the left sidebar (inside the navigation drawer on mobile). The display label “Admin” maps to the existing `Workspace admin` role; backend permission identifiers and scope remain unchanged.
+
+## Dashboard and audit evidence
+
+Feature 03 replaces the initial workspace-ready placeholder with a dashboard and adds a scoped read-only audit viewer for active workspace Admins. Other members retain dashboard entry with aggregate membership/own-role data. A global operational role alone does not expose workspace audit history. See [DASHBOARD_AUDIT.md](DASHBOARD_AUDIT.md) for permissions, APIs and migration behavior.

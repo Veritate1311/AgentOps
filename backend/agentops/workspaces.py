@@ -124,14 +124,15 @@ def workspace_json(workspace, member, admin):
         "role": member.role if active else None,
         "canEnter": active,
         "canManage": admin or (active and member.role == "Workspace admin"),
+        "canViewAudit": bool(active and member.role == "Workspace admin"),
     }
 
 
 def workspace_router(authenticated, audit):
     router = APIRouter()
 
-    def deny(db, request, user, action, status=403, message="Workspace access denied"):
-        audit(db, request, action, "denied", user.id, "workspace_administration")
+    def deny(db, request, user, action, status=403, message="Workspace access denied", workspace_id=None):
+        audit(db, request, action, "denied", user.id, "workspace_administration", workspace_id=workspace_id)
         db.commit()
         raise HTTPException(status, message)
 
@@ -150,7 +151,7 @@ def workspace_router(authenticated, audit):
         can_enter = member and member.status == "active"
         can_manage = admin or (can_enter and member.role == "Workspace admin")
         if not user.onboarded or not workspace or not (can_manage if manage else can_enter or admin):
-            deny(db, request, user, action)
+            deny(db, request, user, action, workspace_id=wid)
         return workspace, member, admin
 
     def ready_user(db, uid):
@@ -214,6 +215,7 @@ def workspace_router(authenticated, audit):
                 user.id,
                 wid,
                 {"invitation_id": i.id, "reason": "test_recipient_only"},
+                workspace_id=wid,
             )
             result = invitation_json(i, w)
             db.commit()
@@ -275,6 +277,7 @@ def workspace_router(authenticated, audit):
                 "provider_id": delivery.provider_id,
                 "error_code": delivery.error_code,
             },
+            workspace_id=wid,
         )
         result = invitation_json(i, w)
         db.commit()
@@ -381,6 +384,7 @@ def workspace_router(authenticated, audit):
                 user.id,
                 workspace.id,
                 {"workspace_id": workspace.id, "administrator_id": target.id},
+                workspace_id=workspace.id,
             )
             db.commit()
         except IntegrityError:
@@ -417,6 +421,7 @@ def workspace_router(authenticated, audit):
             user.id,
             w.id,
             {"workspace_id": w.id, "before": old, "after": body.model_dump()},
+            workspace_id=w.id,
         )
         db.commit()
         return workspace_json(w, m, a)
@@ -444,7 +449,7 @@ def workspace_router(authenticated, audit):
     ):
         workspace_required(db, request, user, wid, "membership.lookup", manage=True)
         result = lookup(db, email)
-        audit(db, request, "membership.lookup", "success", user.id, wid)
+        audit(db, request, "membership.lookup", "success", user.id, wid, workspace_id=wid)
         db.commit()
         return result
 
@@ -477,6 +482,7 @@ def workspace_router(authenticated, audit):
                 "role": body.role,
                 "status": "active",
             },
+            workspace_id=wid,
         )
         db.commit()
         return member_json(member, target)
@@ -520,7 +526,9 @@ def workspace_router(authenticated, audit):
                 )
             )
             if count <= 1:
-                audit(db, request, "membership.change", "last_admin_protected", user.id, wid)
+                audit(
+                    db, request, "membership.change", "last_admin_protected", user.id, wid, workspace_id=wid
+                )
                 db.commit()
                 raise HTTPException(
                     409, "Assign another active workspace administrator before changing this access"
@@ -541,6 +549,7 @@ def workspace_router(authenticated, audit):
                 "before": before,
                 "after": body.model_dump(),
             },
+            workspace_id=wid,
         )
         db.commit()
         return member_json(member, target)
@@ -593,6 +602,7 @@ def workspace_router(authenticated, audit):
             user.id,
             wid,
             {"invitation_id": item.id, "role": item.role, "delivery": "in_app"},
+            workspace_id=wid,
         )
         db.commit()
         try:
@@ -603,7 +613,16 @@ def workspace_router(authenticated, audit):
             # Creation succeeded even when the workspace delivery budget is exhausted.
             db.refresh(item)
             item.email_status, item.email_error_code = "failed", "email_rate_limited"
-            audit(db, request, "invitation.email", "rate_limited", user.id, wid, {"invitation_id": item.id})
+            audit(
+                db,
+                request,
+                "invitation.email",
+                "rate_limited",
+                user.id,
+                wid,
+                {"invitation_id": item.id},
+                workspace_id=wid,
+            )
             result = invitation_json(item, w)
             db.commit()
             return result
@@ -644,7 +663,16 @@ def workspace_router(authenticated, audit):
         if not i or i.status != "pending":
             raise HTTPException(409, "No pending invitation found")
         i.status = "revoked"
-        audit(db, request, "invitation.revoke", "success", user.id, wid, {"invitation_id": iid})
+        audit(
+            db,
+            request,
+            "invitation.revoke",
+            "success",
+            user.id,
+            wid,
+            {"invitation_id": iid},
+            workspace_id=wid,
+        )
         result = invitation_json(i, w)
         db.commit()
         return result
@@ -699,6 +727,7 @@ def workspace_router(authenticated, audit):
             user.id,
             i.workspace_id,
             {"invitation_id": i.id, "role": i.role},
+            workspace_id=i.workspace_id,
         )
         db.commit()
         return {"workspaceId": w.id}

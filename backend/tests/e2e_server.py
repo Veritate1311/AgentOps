@@ -3,6 +3,7 @@
 Requires AGENTOPS_E2E=1 and a separate agentops_e2e PostgreSQL database.
 """
 
+import asyncio
 import base64
 import hashlib
 import os
@@ -21,9 +22,27 @@ from joserfc import jwt
 from joserfc.jwk import RSAKey
 from sqlalchemy import select
 
-from agentops import main, workspaces, email_delivery
+from pydantic import SecretStr
+from agentops import main, workspaces, email_delivery, native_runtime
 from agentops.database import factory
-from agentops.models import Membership, PlatformAdmin, Session, User, Workspace, WorkspaceInvitation, now
+from agentops.models import (
+    ModelConnection,
+    Tool,
+    ToolVersion,
+    ToolGrant,
+    ToolTest,
+    PlaygroundSession,
+    PlaygroundRun,
+    Agent,
+    AgentVersion,
+    Membership,
+    PlatformAdmin,
+    Session,
+    User,
+    Workspace,
+    WorkspaceInvitation,
+    now,
+)
 from agentops.bootstrap_admin import appoint
 
 if main.cfg.app_env != "test" or not main.cfg.database_url.endswith("/agentops_e2e"):
@@ -129,9 +148,20 @@ async def token(request: Request):
 
 @app.post("/test-provider/reset")
 def reset():
+    main.cfg.playground_enabled = False
+    main.cfg.model_credential_bindings = {}
     email_test_state.update(mode="disabled", result="accepted")
     with factory() as db:
         for model in [
+            ToolTest,
+            ToolGrant,
+            ToolVersion,
+            Tool,
+            PlaygroundRun,
+            PlaygroundSession,
+            AgentVersion,
+            Agent,
+            ModelConnection,
             WorkspaceInvitation,
             Membership,
             Session,
@@ -195,4 +225,34 @@ def register_colleague():
     with factory() as db:
         db.add(User(name="Maya Chen", email="member@example.test", onboarded=True))
         db.commit()
+    return {"ok": True}
+
+
+# Offline provider for browser tests only. The production entrypoint never imports this file.
+
+playground_test_state = {"mode": "success"}
+
+
+async def test_model_stream(connection, messages, configuration):
+    mode = playground_test_state["mode"]
+    if mode == "error":
+        raise RuntimeError("TEST PRIVATE PROVIDER ERROR")
+    yield {"delta": "I reviewed the supplied "}
+    if mode == "slow":
+        await asyncio.sleep(10)
+    yield {"delta": "contract evidence. Confirm the governing law and cite the relevant clauses."}
+    yield {"usage": {"inputTokens": 42, "outputTokens": 21, "totalTokens": 63}}
+
+
+native_runtime.azure_stream = test_model_stream
+
+
+@app.post("/test-provider/playground-mode")
+async def playground_mode(request: Request):
+    body = await request.json()
+    main.cfg.playground_enabled = body.get("mode") != "disabled"
+    playground_test_state["mode"] = body.get("mode", "success")
+    main.cfg.model_credential_bindings = {
+        body["workspaceId"]: {"browser-model": SecretStr("test-only-not-a-real-key")}
+    }
     return {"ok": True}
