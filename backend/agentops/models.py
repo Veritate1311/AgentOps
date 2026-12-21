@@ -8,6 +8,8 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     String,
+    Text,
+    literal_column,
     UniqueConstraint,
     func,
     text,
@@ -356,3 +358,117 @@ class ToolTest(Base):
     request_fingerprint: Mapped[str] = mapped_column(String(64))
     result: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class KnowledgeSource(Base):
+    __tablename__ = "knowledge_sources"
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "normalized_name", name="uq_knowledge_source_name"),
+        UniqueConstraint("workspace_id", "request_key", name="uq_knowledge_source_request"),
+        CheckConstraint("revision >= 1", name="ck_knowledge_source_revision"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"), index=True)
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    name: Mapped[str] = mapped_column(String(100))
+    normalized_name: Mapped[str] = mapped_column(String(400))
+    description: Mapped[str] = mapped_column(String(1000), default="")
+    enabled: Mapped[bool] = mapped_column(default=True)
+    revision: Mapped[int] = mapped_column(default=1)
+    request_key: Mapped[str] = mapped_column(String(36))
+    fingerprint: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class KnowledgeGrant(Base):
+    __tablename__ = "knowledge_grants"
+    __table_args__ = (
+        UniqueConstraint("source_id", "user_id", name="uq_knowledge_grant"),
+        CheckConstraint("access IN ('reader','contributor') AND revision >= 1", name="ck_knowledge_grant"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    source_id: Mapped[str] = mapped_column(ForeignKey("knowledge_sources.id"), index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    access: Mapped[str] = mapped_column(String(20))
+    enabled: Mapped[bool] = mapped_column(default=True)
+    revision: Mapped[int] = mapped_column(default=1)
+    updated_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class KnowledgeDocument(Base):
+    __tablename__ = "knowledge_documents"
+    __table_args__ = (
+        UniqueConstraint("source_id", "normalized_filename", name="uq_knowledge_filename"),
+        CheckConstraint(
+            "latest_revision >= 0 AND current_revision >= 0", name="ck_knowledge_document_revision"
+        ),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    source_id: Mapped[str] = mapped_column(ForeignKey("knowledge_sources.id"), index=True)
+    filename: Mapped[str] = mapped_column(String(180))
+    normalized_filename: Mapped[str] = mapped_column(String(720))
+    current_revision: Mapped[int] = mapped_column(default=0)
+    latest_revision: Mapped[int] = mapped_column(default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class KnowledgeRevision(Base):
+    __tablename__ = "knowledge_revisions"
+    __table_args__ = (
+        UniqueConstraint("document_id", "number", name="uq_knowledge_document_revision"),
+        CheckConstraint("number >= 1 AND byte_size BETWEEN 1 AND 262144", name="ck_knowledge_revision_size"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    document_id: Mapped[str] = mapped_column(ForeignKey("knowledge_documents.id"), index=True)
+    number: Mapped[int] = mapped_column()
+    content: Mapped[str] = mapped_column(Text)
+    byte_size: Mapped[int] = mapped_column()
+    content_sha256: Mapped[str] = mapped_column(String(64))
+    processor_version: Mapped[str] = mapped_column(String(30), default="utf8-text-v1")
+    chunker_version: Mapped[str] = mapped_column(String(30), default="text-boundary-2000-v1")
+    created_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class KnowledgeChunk(Base):
+    __tablename__ = "knowledge_chunks"
+    __table_args__ = (
+        UniqueConstraint("revision_id", "ordinal", name="uq_knowledge_chunk"),
+        CheckConstraint(
+            "ordinal >= 0 AND start_char >= 0 AND end_char > start_char", name="ck_knowledge_chunk_offsets"
+        ),
+        Index(
+            "ix_knowledge_chunks_search",
+            func.to_tsvector(literal_column("'simple'::regconfig"), literal_column("content")),
+            postgresql_using="gin",
+        ).ddl_if(dialect="postgresql"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    revision_id: Mapped[str] = mapped_column(ForeignKey("knowledge_revisions.id"), index=True)
+    ordinal: Mapped[int] = mapped_column()
+    start_char: Mapped[int] = mapped_column()
+    end_char: Mapped[int] = mapped_column()
+    content: Mapped[str] = mapped_column(Text)
+
+
+class KnowledgeIngestion(Base):
+    __tablename__ = "knowledge_ingestions"
+    __table_args__ = (
+        UniqueConstraint("source_id", "user_id", "request_key", name="uq_knowledge_ingestion_request"),
+        UniqueConstraint("revision_id", name="uq_knowledge_ingestion_revision"),
+        CheckConstraint(
+            "status IN ('processing','succeeded','failed')", name="ck_knowledge_ingestion_status"
+        ),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    source_id: Mapped[str] = mapped_column(ForeignKey("knowledge_sources.id"), index=True)
+    revision_id: Mapped[str] = mapped_column(ForeignKey("knowledge_revisions.id"))
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    request_key: Mapped[str] = mapped_column(String(36))
+    fingerprint: Mapped[str] = mapped_column(String(64))
+    status: Mapped[str] = mapped_column(String(20), default="processing")
+    error_code: Mapped[str | None] = mapped_column(String(40))
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

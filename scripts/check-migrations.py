@@ -166,6 +166,99 @@ except DBAPIError:
 else:
     raise AssertionError("Tool version snapshot was mutable")
 
+
+# Knowledge content/chunks are immutable in the migrated schema and indexed by PostgreSQL.
+from agentops.models import (
+    KnowledgeChunk,
+    KnowledgeDocument,
+    KnowledgeRevision,
+    KnowledgeSource,
+)
+from sqlalchemy.orm import Session as DBSession
+
+with DBSession(engine) as db:
+    db.add(
+        KnowledgeSource(
+            id="migration-source",
+            workspace_id="legacy-workspace",
+            owner_id="legacy-user",
+            name="Knowledge",
+            normalized_name="knowledge",
+            request_key="knowledge-request",
+            fingerprint="fingerprint",
+        )
+    )
+    db.flush()
+    db.add(
+        KnowledgeDocument(
+            id="migration-document",
+            source_id="migration-source",
+            filename="sample.txt",
+            normalized_filename="sample.txt",
+            current_revision=1,
+            latest_revision=1,
+        )
+    )
+    db.flush()
+    db.add(
+        KnowledgeRevision(
+            id="migration-revision",
+            document_id="migration-document",
+            number=1,
+            content="otter",
+            byte_size=5,
+            content_sha256="sample",
+            created_by="legacy-user",
+        )
+    )
+    db.flush()
+    db.add(
+        KnowledgeChunk(
+            id="migration-chunk",
+            revision_id="migration-revision",
+            ordinal=0,
+            start_char=0,
+            end_char=5,
+            content="otter",
+        )
+    )
+    db.commit()
+for table in ("knowledge_revisions", "knowledge_chunks"):
+    for statement in (f"UPDATE {table} SET content='changed'", f"DELETE FROM {table}"):
+        try:
+            with engine.begin() as db:
+                db.execute(text(statement))
+        except DBAPIError:
+            pass
+        else:
+            raise AssertionError(f"Knowledge immutability guard missing for {table}")
+with engine.connect() as db:
+    assert (
+        db.execute(
+            text(
+                "SELECT indexdef FROM pg_indexes WHERE indexname='ix_knowledge_chunks_search'"
+            )
+        )
+        .scalar_one()
+        .find("USING gin")
+        >= 0
+    )
+    assert (
+        db.execute(
+            text(
+                "SELECT count(*) FROM knowledge_chunks WHERE to_tsvector('simple'::regconfig, content) @@ plainto_tsquery('simple'::regconfig, 'otter')"
+            )
+        ).scalar_one()
+        == 1
+    )
+alembic("downgrade", "b82156eac564")
+with engine.connect() as db:
+    assert not inspect(db).has_table("knowledge_sources")
+    assert db.execute(text("SELECT count(*) FROM tools")).scalar_one() == 1
+    assert db.execute(text("SELECT count(*) FROM users")).scalar_one() == 1
+alembic("upgrade", "head")
+alembic("check")
+
 alembic("downgrade", "7a4625f04244")
 with engine.connect() as db:
     assert db.execute(text("SELECT count(*) FROM users")).scalar_one() == 1

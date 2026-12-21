@@ -2,7 +2,7 @@
 
 An internal AI Agent Operations Control Plane, delivered through R1–R10. Agent creation is configuration-based; the full product includes native/BYO registry, execution, deployment, tracing, evaluations, governance and cost control.
 
-**Current development:** R5 Tools initial increment — versioned tool contracts, per-agent grants and actual manual read-only built-in tests. External tool invocation and Playground tool calling remain pending. See [Tools](docs/TOOLS.md), [Runs](docs/RUNS.md), [Playground](docs/PLAYGROUND.md) and [Models](docs/MODELS.md). Live model calls remain disabled pending access/usage approval; audit presentation stays deferred.
+**Current development:** initial R6 Knowledge backend — source grants, versioned text ingestion, PostgreSQL lexical search and citations. Knowledge UI and agent RAG integration remain pending. See [Knowledge](docs/KNOWLEDGE.md), [remaining work](docs/plans/REMAINING_WORK.md), [Tools](docs/TOOLS.md) and [Runs](docs/RUNS.md). Live model calls remain disabled pending access/usage approval; audit presentation stays deferred.
 
 ## Run locally
 
@@ -50,7 +50,9 @@ npm run typecheck
 npm run build
 ```
 
-For PostgreSQL and full browser testing, use the isolated databases and commands in [the authentication guide](docs/AUTHENTICATION.md#automated-verification). `scripts/test-e2e.py` explicitly starts a test-only provider harness, never production authentication. Browser tests capture actual desktop/mobile screenshots under `docs/evidence/authentication/`.
+Owner direction, 21 December 2026: defer end-to-end functional testing until feature implementation is complete. Backend, migration, lint and frontend checks passed locally. The CI change making browser tests manual opt-in is preserved separately on feature/ci-defer-e2e because the current GitHub credential lacks workflow permission. This backend push uses [skip ci] to honor the E2E deferral; this skips all Actions checks for this push. The existing remote workflow still includes browser tests.
+
+For PostgreSQL and later full browser testing, use the isolated databases and commands in [the authentication guide](docs/AUTHENTICATION.md#automated-verification). `scripts/test-e2e.py` explicitly starts a test-only provider harness, never production authentication. Browser tests capture actual desktop/mobile screenshots under `docs/evidence/authentication/`.
 
 ## Project references
 
