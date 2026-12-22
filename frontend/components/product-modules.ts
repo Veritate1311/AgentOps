@@ -33,9 +33,9 @@ export const productModules: readonly ProductModule[] = [
   {
     slug: "knowledge", label: "Knowledge", status: "Partial",
     summary: "Manage approved sources for access-aware agent retrieval.",
-    capabilities: ["Sources, permissions and text/Markdown uploads", "Ingestion status and immutable document revisions", "Keyword retrieval and exact source citations", "Agent knowledge attachments and automatic RAG — planned"],
-    dependency: "Source access and PostgreSQL keyword retrieval are implemented. Agent attachments require version-pinned configuration and runtime authorization.",
-    next: "Attach approved knowledge sources to agent versions and introduce authorized retrieval in Playground.",
+    capabilities: ["Sources, permissions and text/Markdown uploads", "Ingestion status and immutable document revisions", "Keyword retrieval and exact source citations", "Versioned agent attachments and authorized Playground RAG"],
+    dependency: "Source access, keyword retrieval and pinned agent RAG are implemented. Live generation requires separately approved model execution.",
+    next: "Add approved semantic/hybrid retrieval, broader document formats and retrieval-quality evaluation.",
   },
   {
     slug: "deployments", label: "Deployments & Versions", status: "Partial",

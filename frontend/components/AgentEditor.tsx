@@ -27,7 +27,7 @@ export default function AgentEditor({workspaceId,kind,agent,onSaved,onDirty}:{wo
     setBusy(true);setError("");
     const body={name:fields.name,description:fields.description,kind,owner_id:fields.owner||undefined,risk:fields.risk,
       tags:fields.tags.split(",").map(t=>t.trim()).filter(Boolean),
-      ...(kind==="native"?{native:{instructions:fields.instructions,model_reference:fields.model,...(fields.modelConnection?{model_connection_id:fields.modelConnection}:{}),temperature:Number(fields.temperature),max_output_tokens:Number(fields.tokens)}}:
+      ...(kind==="native"?{native:{knowledge_sources:agent?.configuration.knowledge_sources||[],instructions:fields.instructions,model_reference:fields.model,...(fields.modelConnection?{model_connection_id:fields.modelConnection}:{}),temperature:Number(fields.temperature),max_output_tokens:Number(fields.tokens)}}:
         {external:{framework:fields.framework,platform:fields.platform,endpoint:fields.endpoint,declared_capabilities:fields.capabilities}})};
     try {
       if(agent) {

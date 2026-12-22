@@ -13,12 +13,22 @@ from fastapi.encoders import jsonable_encoder
 from pydantic import Field
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session as DBSession, sessionmaker
+from sqlalchemy.exc import DBAPIError
 
 from . import native_runtime
 from .agents import StrictModel, fingerprint, snapshot, timestamp
 from .config import settings
 from .database import get_db
 from .model_connections import WorkspaceId, credential_labels
+from .knowledge_access import (
+    KnowledgeFailure,
+    evidence_json,
+    pin_corpus,
+    require_session_knowledge,
+    retrieve_context,
+    session_allowed,
+    session_visibility,
+)
 from .models import (
     Agent,
     AgentVersion,
@@ -58,9 +68,10 @@ def recover(db, wid):
     )
 
 
-def run_json(run):
+def run_json(run, db=None):
     return {
         "id": run.id,
+        "citations": evidence_json(db, run),
         "sessionId": run.session_id,
         "sequence": run.sequence,
         "prompt": run.prompt,
@@ -120,10 +131,13 @@ async def execute(factory, run_id, auth_id):
     usage = {}
     error = ""
     status = "failed"
+    has_knowledge = False
     try:
         with factory() as db:
             run = db.get(PlaygroundRun, run_id)
+            db.scalar(select(Workspace).where(Workspace.id == run.workspace_id).with_for_update())
             s = db.get(PlaygroundSession, run.session_id)
+            has_knowledge = bool(s.knowledge_count)
             connection = s.configuration["connection"]
             config = s.configuration["agent"]["configuration"]
             history = list(
@@ -144,11 +158,16 @@ async def execute(factory, run_id, auth_id):
                 )
             messages.append({"role": "user", "content": run.prompt})
             wid, uid, mid = run.workspace_id, run.user_id, s.model_id
+            reason = execution_check(db, wid, uid, auth_id, mid, connection["revision"])
+            if reason:
+                raise native_runtime.RuntimeFailure(reason)
+            messages = retrieve_context(db, s, run, messages)
+            db.commit()
         iterator = native_runtime.graph_stream(connection, messages, config)
         async with asyncio.timeout(settings().playground_timeout_seconds):
-            pending = asyncio.create_task(anext(iterator))
             while True:
                 with factory() as db:
+                    db.scalar(select(Workspace).where(Workspace.id == wid).with_for_update())
                     run = db.get(PlaygroundRun, run_id)
                     if not run or run.status != "running":
                         raise native_runtime.RuntimeFailure("worker_interrupted")
@@ -160,8 +179,12 @@ async def execute(factory, run_id, auth_id):
                     agent = db.get(Agent, s.agent_id)
                     if not agent or agent.lifecycle == "archived":
                         raise native_runtime.RuntimeFailure("agent_archived")
+                    if not session_allowed(db, db.get(PlaygroundSession, run.session_id)):
+                        raise native_runtime.RuntimeFailure("knowledge_access_lost")
                     run.heartbeat_at = now()
                     db.commit()
+                if pending is None:
+                    pending = asyncio.create_task(anext(iterator))
                 done, _ = await asyncio.wait({pending}, timeout=0.25)
                 if not done:
                     continue
@@ -180,17 +203,19 @@ async def execute(factory, run_id, auth_id):
                 if event.get("truncated"):
                     usage = {**usage, "truncated": True}
                 with factory() as db:
+                    db.scalar(select(Workspace).where(Workspace.id == wid).with_for_update())
                     run = db.get(PlaygroundRun, run_id)
+                    if run and not session_allowed(db, db.get(PlaygroundSession, run.session_id)):
+                        raise native_runtime.RuntimeFailure("knowledge_access_lost")
                     if run and run.status == "running":
                         run.output = output
                         run.usage = usage
                         run.heartbeat_at = now()
                         db.commit()
-                pending = asyncio.create_task(anext(iterator))
         if not output.strip():
             raise native_runtime.RuntimeFailure("empty_response")
         status = "completed"
-    except native_runtime.RuntimeFailure as exc:
+    except (native_runtime.RuntimeFailure, KnowledgeFailure) as exc:
         error = exc.code
         status = (
             "cancelled"
@@ -199,6 +224,8 @@ async def execute(factory, run_id, auth_id):
             if error == "worker_interrupted"
             else "failed"
         )
+    except DBAPIError:
+        error = "knowledge_search_unavailable" if has_knowledge else "provider_error"
     except TimeoutError:
         error = "timeout"
     except asyncio.CancelledError:
@@ -267,11 +294,7 @@ def playground_router(authenticated, audit):
     router = APIRouter(lifespan=lifespan)
 
     def authorize(db, request, user, wid, write=False):
-        w = db.scalar(
-            select(Workspace).where(Workspace.id == wid).with_for_update()
-            if write
-            else select(Workspace).where(Workspace.id == wid)
-        )
+        w = db.scalar(select(Workspace).where(Workspace.id == wid).with_for_update())
         m = db.scalar(
             select(Membership)
             .where(Membership.workspace_id == wid, Membership.user_id == user.id)
@@ -290,7 +313,7 @@ def playground_router(authenticated, audit):
         recover(db, wid)
         return m
 
-    def owned(db, wid, uid, sid):
+    def owned(db, request, wid, uid, sid):
         s = db.scalar(
             select(PlaygroundSession).where(
                 PlaygroundSession.id == str(sid),
@@ -300,6 +323,7 @@ def playground_router(authenticated, audit):
         )
         if not s:
             raise HTTPException(404, "Playground session not found")
+        require_session_knowledge(db, s, request)
         return s
 
     @router.get("/api/workspaces/{wid}/playground")
@@ -310,7 +334,11 @@ def playground_router(authenticated, audit):
         sessions = list(
             db.scalars(
                 select(PlaygroundSession)
-                .where(PlaygroundSession.workspace_id == wid, PlaygroundSession.user_id == user.id)
+                .where(
+                    PlaygroundSession.workspace_id == wid,
+                    PlaygroundSession.user_id == user.id,
+                    session_visibility(),
+                )
                 .order_by(PlaygroundSession.created_at.desc())
                 .limit(50)
             )
@@ -350,6 +378,7 @@ def playground_router(authenticated, audit):
         if old:
             if old.creation_fingerprint != mark:
                 raise HTTPException(409, "Session request already used")
+            require_session_knowledge(db, old, request)
             response.status_code = 200
             result = session_json(old)
             db.commit()
@@ -402,11 +431,32 @@ def playground_router(authenticated, audit):
             model_id=model.id,
             title=body.title or a.name,
             configuration=frozen,
+            knowledge_count=len(native.get("knowledge_sources", [])),
             request_key=str(body.request_id),
             creation_fingerprint=mark,
         )
         db.add(s)
         db.flush()
+        try:
+            document_count = pin_corpus(db, s, native.get("knowledge_sources", []))
+        except HTTPException:
+            db.rollback()
+            audit(
+                db,
+                request,
+                "knowledge.session_denied",
+                "denied",
+                user.id,
+                "knowledge_session",
+                {"reason": "invalid_knowledge_binding"},
+                workspace_id=wid,
+            )
+            db.commit()
+            raise
+        s.configuration = {
+            **frozen,
+            "knowledge": {"sourceCount": s.knowledge_count, "documentCount": document_count},
+        }
         audit(
             db,
             request,
@@ -430,11 +480,11 @@ def playground_router(authenticated, audit):
         db: DBSession = Depends(get_db),
     ):
         authorize(db, request, user, wid)
-        s = owned(db, wid, user.id, sid)
+        s = owned(db, request, wid, user.id, sid)
         result = {
             "session": session_json(s),
             "runs": [
-                run_json(r)
+                run_json(r, db)
                 for r in db.scalars(
                     select(PlaygroundRun)
                     .where(PlaygroundRun.session_id == s.id)
@@ -456,7 +506,7 @@ def playground_router(authenticated, audit):
         db: DBSession = Depends(get_db),
     ):
         authorize(db, request, user, wid, True)
-        s = owned(db, wid, user.id, sid)
+        s = owned(db, request, wid, user.id, sid)
         old = db.scalar(
             select(PlaygroundRun).where(
                 PlaygroundRun.session_id == s.id, PlaygroundRun.request_key == str(body.request_id)
@@ -466,7 +516,7 @@ def playground_router(authenticated, audit):
             if old.prompt != body.prompt:
                 raise HTTPException(409, "Run request already used")
             response.status_code = 200
-            result = run_json(old)
+            result = run_json(old, db)
             db.commit()
             return result
         reason = execution_check(
@@ -540,7 +590,7 @@ def playground_router(authenticated, audit):
             {"run_id": run.id, "session_id": s.id},
             workspace_id=wid,
         )
-        result = run_json(run)
+        result = run_json(run, db)
         factory = sessionmaker(db.get_bind(), expire_on_commit=False)
         auth_id = request.state.auth_session.token_hash
         db.commit()
@@ -559,7 +609,7 @@ def playground_router(authenticated, audit):
         db: DBSession = Depends(get_db),
     ):
         authorize(db, request, user, wid, True)
-        s = owned(db, wid, user.id, sid)
+        s = owned(db, request, wid, user.id, sid)
         run = db.scalar(
             select(PlaygroundRun)
             .where(PlaygroundRun.id == str(rid), PlaygroundRun.session_id == s.id)
@@ -579,7 +629,7 @@ def playground_router(authenticated, audit):
             {"run_id": run.id},
             workspace_id=wid,
         )
-        result = run_json(run)
+        result = run_json(run, db)
         db.commit()
         return result
 
@@ -593,7 +643,7 @@ def playground_router(authenticated, audit):
         db: DBSession = Depends(get_db),
     ):
         authorize(db, request, user, wid)
-        s = owned(db, wid, user.id, sid)
+        s = owned(db, request, wid, user.id, sid)
         run = db.scalar(
             select(PlaygroundRun).where(PlaygroundRun.id == str(rid), PlaygroundRun.session_id == s.id)
         )
@@ -609,6 +659,7 @@ def playground_router(authenticated, audit):
             started = monotonic()
             while monotonic() - started < 75:
                 with factory() as store:
+                    store.scalar(select(Workspace).where(Workspace.id == wid).with_for_update())
                     member = store.scalar(
                         select(Membership).where(
                             Membership.workspace_id == wid,
@@ -624,6 +675,7 @@ def playground_router(authenticated, audit):
                         or not account.active
                         or not account.onboarded
                         or not auth
+                        or not session_allowed(store, store.get(PlaygroundSession, str(sid)))
                         or timestamp(auth.expires_at) <= now()
                         or timestamp(auth.last_seen_at) + timedelta(minutes=30) <= now()
                     ):
@@ -631,7 +683,7 @@ def playground_router(authenticated, audit):
                         return
                     recover(store, wid)
                     r = store.get(PlaygroundRun, str(rid))
-                    payload = run_json(r)
+                    payload = run_json(r, store)
                     store.commit()
                 encoded = json.dumps(jsonable_encoder(payload), sort_keys=True)
                 if encoded != previous:

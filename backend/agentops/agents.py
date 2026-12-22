@@ -14,6 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session as DBSession
 
 from .database import get_db
+from .knowledge_access import validate_attachments
 from .config import settings
 from .models import Agent, AgentVersion, Membership, ModelConnection, User, Workspace, now
 
@@ -22,7 +23,21 @@ class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
 
+class KnowledgeBinding(StrictModel):
+    source_id: UUID
+    grant_revision: int = Field(ge=1, strict=True)
+
+
 class NativeConfiguration(StrictModel):
+    knowledge_sources: list[KnowledgeBinding] = Field(default_factory=list, max_length=3)
+
+    @field_validator("knowledge_sources")
+    @classmethod
+    def distinct_sources(cls, value):
+        if len({item.source_id for item in value}) != len(value):
+            raise ValueError("Attach each source once")
+        return value
+
     instructions: str = Field(min_length=1, max_length=20000)
     model_reference: str = Field(default="", max_length=128)
     model_connection_id: UUID | None = None
@@ -296,6 +311,13 @@ def agent_router(authenticated, audit):
         elif body.native:
             config.pop("model_connection_id", None)
             config.pop("model_connection_revision", None)
+        if body.native and (
+            not existing
+            or config.get("knowledge_sources", []) != existing.configuration.get("knowledge_sources", [])
+        ):
+            validate_attachments(
+                db, wid, user.id, existing.id if existing else None, config.get("knowledge_sources", [])
+            )
         values = {
             "name": body.name,
             "normalized_name": body.name.casefold(),
@@ -534,6 +556,7 @@ def agent_router(authenticated, audit):
         )
         if latest and latest.snapshot == snapshot(a):
             raise HTTPException(409, "No saved changes since the latest version")
+        validate_attachments(db, wid, user.id, a.id, a.configuration.get("knowledge_sources", []))
         a.latest_version += 1
         a.revision += 1
         a.updated_at = now()
@@ -541,6 +564,7 @@ def agent_router(authenticated, audit):
             agent_id=a.id,
             number=a.latest_version,
             snapshot=snapshot(a),
+            schema_version=2 if a.configuration.get("knowledge_sources") else 1,
             note=body.note,
             created_by=user.id,
             request_key=key,

@@ -81,3 +81,11 @@ test("a cancelled or denied lookup cannot publish an old member grant", async ()
   assert.equal(await findKnowledgeGrant(load, "old-member", () => cancelled), undefined);
   await assert.rejects(() => findKnowledgeGrant(async () => { throw new Error("Access denied"); }, "member", () => false), /Access denied/);
 });
+
+test("agent version comparisons distinguish structured knowledge bindings", async () => {
+  const { flatten } = await import("../components/agent-types.ts");
+  const first = flatten({ knowledge_sources: [{ source_id: "source-a", grant_revision: 1 }] });
+  const second = flatten({ knowledge_sources: [{ source_id: "source-a", grant_revision: 2 }] });
+  assert.notEqual(first.knowledge_sources, second.knowledge_sources);
+  assert.equal(flatten({ tags: ["legal", "policy"] }).tags, "legal, policy");
+});

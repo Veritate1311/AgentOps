@@ -13,7 +13,7 @@ export default function KnowledgeSearch({ workspaceId, sourceId, base }: { works
   const action = useKnowledgeAction(), href = knowledgeHref(workspaceId, sourceId);
   const denied = accessLost(action.error);
   return <section className="panel knowledge-panel"><h2>Test retrieval</h2>
-    <p className="small-copy muted">Search the current indexed revisions in this source. This is keyword retrieval with citations. Agent answers and semantic search are planned.</p>
+    <p className="small-copy muted">Search the current indexed revisions in this source. This is keyword retrieval with citations. Native agents can use approved attachments in Playground; semantic search remains planned.</p>
     <form className="form knowledge-form" onSubmit={event => { event.preventDefault(); setResult(null); setSubmitted(""); void action.run(() => api<SearchResponse>(`${base}/search`, "POST", { query: query.trim(), limit }), data => { setResult(data); setSubmitted(query.trim()); }); }}>
       <fieldset disabled={action.busy || denied}><legend>Search this source</legend><label>Search query<input required maxLength={200} value={query} onChange={event => { setQuery(event.target.value); setResult(null); }}/></label>
         <label>Maximum results<select value={limit} onChange={event => { setLimit(Number(event.target.value)); setResult(null); }}>{[5, 10, 20].map(value => <option key={value} value={value}>{value} chunks</option>)}</select></label></fieldset>

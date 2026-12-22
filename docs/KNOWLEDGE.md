@@ -1,6 +1,6 @@
 # Knowledge — sources, ingestion, retrieval and citations
 
-The initial R6 backend implements source grants, bounded UTF-8 document ingestion, immutable revisions/chunks, processing history, PostgreSQL full-text retrieval and exact citations. Engineering-owner approval followed the [scope proposal](plans/KNOWLEDGE.md) on 21 December 2026. The Knowledge UI is implemented under owner approval on 22 December 2026. Agent attachments and automatic Playground retrieval remain pending; browser/E2E acceptance is deferred.
+The initial R6 backend implements source grants, bounded UTF-8 document ingestion, immutable revisions/chunks, processing history, PostgreSQL full-text retrieval and exact citations. Engineering-owner approval followed the [scope proposal](plans/KNOWLEDGE.md) on 21 December 2026. The Knowledge UI is implemented under owner approval on 22 December 2026. Versioned agent attachments and bounded lexical Playground RAG are implemented (see [agent knowledge](AGENT_KNOWLEDGE.md)); browser/E2E acceptance is deferred.
 
 ## User interface
 
@@ -81,6 +81,6 @@ Audits record safe action/resource IDs, decisions, revisions and result counts. 
 
 ## Coverage and outstanding work
 
-This is partial evidence for FR-KB-01/02/03/04 and NFR-DATA-02: source controls, ingestion status, versioned extraction/chunk/index processing and manual authorized retrieval with provenance. Embeddings, hybrid retrieval/evaluation (FR-KB-05), PDF/DOCX, connectors, source retention/deletion, agent/version attachments and native answer generation with citations remain pending. It does not complete full R6 or claim approval of pgvector/Azure AI Search.
+This is partial evidence for FR-KB-01/02/03/04 and NFR-DATA-02: source controls, ingestion status, versioned extraction/chunk/index processing and manual authorized retrieval with provenance; [agent knowledge](AGENT_KNOWLEDGE.md) extends this with pinned native retrieval and recorded references. Embeddings, hybrid retrieval/evaluation (FR-KB-05), PDF/DOCX, connectors, source retention/deletion and live-provider grounding evaluation remain pending. It does not complete full R6 or claim approval of pgvector/Azure AI Search.
 
 See [verification evidence](evidence/knowledge/verification.md) and [remaining work](plans/REMAINING_WORK.md). The owner has deferred end-to-end functional testing until features are complete. The workflow change making browser tests manual opt-in is preserved on the local feature/ci-defer-e2e branch; publishing it requires a credential allowed to modify workflows. This backend push uses [skip ci], so all Actions checks are skipped for this push. Backend/migration/build checks passed locally; the existing remote workflow still includes browser tests.

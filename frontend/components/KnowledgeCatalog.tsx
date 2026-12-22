@@ -17,7 +17,7 @@ export default function KnowledgeCatalog({ workspaceId, canManage }: { workspace
     <header className="page-heading"><div><p className="eyebrow">Knowledge library</p><h1>Knowledge</h1><p className="subtitle">Manage source access, upload documents and find cited context.</p></div>
       {canManage && <button className="primary" disabled={action.busy} onClick={() => { setEditor(!editor); action.clearError(); }}>{editor ? "Close source form" : "+ Create source"}</button>}
     </header>
-    <p className="notice">Search your permitted text and Markdown documents. Agent attachments and automatic RAG answers are planned.</p>
+    <p className="notice">Search your permitted text and Markdown documents. Approved sources can also be attached from a native agent’s Knowledge tab.</p>
     {editor && canManage && <section className="panel knowledge-panel"><h2>Create knowledge source</h2>
       <form className="form knowledge-form" onSubmit={event => { event.preventDefault(); void action.run(async () => {
         const body = { name: name.trim(), description: description.trim() };
