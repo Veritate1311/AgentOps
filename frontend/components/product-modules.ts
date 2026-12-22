@@ -59,11 +59,11 @@ export const productModules: readonly ProductModule[] = [
     next: "Implement datasets and deterministic checks once the execution path is working.",
   },
   {
-    slug: "governance", label: "Governance & Approvals", status: "Planned",
+    slug: "governance", label: "Governance & Approvals", status: "Partial",
     summary: "Review sensitive actions and apply policies where AgentOps mediates execution.",
     capabilities: ["Exact-action approval requests", "Policies and effective permissions", "Violations and review evidence", "Emergency execution controls"],
     dependency: "Workspace access permissions already work. Agent-action enforcement requires a mediated runtime or gateway; telemetry alone cannot block external actions.",
-    next: "Add policies and approval decisions to the controlled tool execution path.",
+    next: "Extend the local exact-action approval path to approved invocation adapters and versioned policies.",
   },
   {
     slug: "costs", label: "Cost & Usage", status: "Planned",

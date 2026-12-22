@@ -251,3 +251,8 @@ dialog::backdrop { background: #19254366; }
 .knowledge-snippet { max-height:18rem; overflow:auto; }
 .knowledge-chunks { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
 @media(max-width:760px) { .knowledge-result .section-heading { align-items:flex-start; flex-direction:column; gap:12px; } .knowledge-form input[type="file"] { font-size:16px; } .knowledge-text { padding:14px; } }
+
+.governance-panel { margin-top:24px; }
+.governance-filter { display:grid; gap:8px; max-width:400px; margin:24px 0; font-weight:600; font-size:14px; }
+.governance-filter select { width:100%; background:var(--surface); color:var(--text); padding:12px; border:1px solid var(--border); border-radius:8px; }
+@media(max-width:760px) { .governance-filter select { font-size:16px; } }

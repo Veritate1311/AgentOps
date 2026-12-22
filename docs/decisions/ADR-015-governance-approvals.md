@@ -1,0 +1,11 @@
+# ADR-015 — Exact-action approvals for local built-ins
+
+Status: owner authorized implementation and conflict-free main merges on 22 December 2026. This records the initial R5 increment in [the design](../plans/GOVERNANCE_APPROVALS.md); it does not complete the full Governance module.
+
+Use the existing PostgreSQL/SQLAlchemy stack, workspace admission locks, authentication/CSRF and audit recorder. Store immutable proposals and reviewer decisions separately from revisioned progress. Bind a proposal to its requester, workspace, agent revision, tool version, grant revision/argument limit, exact arguments, fixed policy version and original one-hour deadline. Require a separate active Admin/Approver decision; Admin/Agent developer requesters explicitly resume the approved action.
+
+Check live membership, roles, account state, agent/tool/grant state and frozen action identity before review/resume. Serialize decisions and consumption with the same workspace lock used by membership and grant changes. Expected revisions, proposal fingerprints and request UUIDs reject stale or changed operations and recover confirmed same-request results without another execution. Persist the result and consumption in the same transaction for the two fixed read-only local built-ins. External effects require a separate adapter/idempotency contract; this design makes no external exactly-once claim.
+
+Proposal arguments are retained and visible only to their requester and active workspace reviewers. Lists and audit metadata exclude arguments and review reasons. Bound transport, arguments, open requests and retained history. PostgreSQL triggers deny proposal/decision UPDATE and DELETE; schema owners retain administrative control. Downgrade refuses to drop any approval history. A compatible backup/retirement plan is required after real use.
+
+Microsoft Foundry supplies the proposed-action/review UX and host-enforcement reference; LangGraph supplies pause/resume and replay-boundary principles. This increment adds neither a Foundry dependency nor a LangGraph checkpointer. Broader policy configuration, PII/DLP controls, kill switches, automatic runtime tool loops and HTTP/database/MCP execution remain pending. Browser/E2E acceptance remains deferred; backend, migration and frontend checks are required before publication.

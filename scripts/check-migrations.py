@@ -252,6 +252,119 @@ with engine.connect() as db:
         == 1
     )
 
+# Storage-only approval fixtures verify immutable evidence and no silent rollback loss.
+from agentops.models import (
+    ApprovalDecision,
+    ApprovalProgress,
+    ApprovalProposal,
+    ToolGrant,
+    User,
+)
+
+with DBSession(engine) as db:
+    db.add(
+        User(
+            id="migration-approval-reviewer",
+            name="Test reviewer",
+            email="reviewer@example.test",
+            onboarded=True,
+        )
+    )
+    db.add(
+        ToolGrant(
+            id="migration-approval-grant",
+            workspace_id="legacy-workspace",
+            agent_id="migration-agent",
+            tool_id="migration-tool",
+            tool_version=1,
+            updated_by="legacy-user",
+        )
+    )
+    db.flush()
+    db.add(
+        ApprovalProposal(
+            id="migration-approval",
+            workspace_id="legacy-workspace",
+            requester_id="legacy-user",
+            agent_id="migration-agent",
+            agent_revision=1,
+            agent_name="Migrated agent",
+            tool_id="migration-tool",
+            tool_version_id="migration-tool-version",
+            tool_version=1,
+            tool_name="Clock",
+            grant_id="migration-approval-grant",
+            grant_revision=1,
+            max_argument_bytes=8192,
+            arguments={},
+            policy_version="manual-builtins-v1",
+            action_fingerprint="0" * 64,
+            creation_fingerprint="0" * 64,
+            request_key="migration-approval",
+            expires_at=datetime.now(UTC),
+        )
+    )
+    db.flush()
+    db.add(
+        ApprovalDecision(
+            id="migration-decision",
+            proposal_id="migration-approval",
+            reviewer_id="migration-approval-reviewer",
+            decision="approve",
+            reason="Synthetic storage test",
+            request_key="decision-request",
+            fingerprint="0" * 64,
+            action_fingerprint="0" * 64,
+        )
+    )
+    db.flush()
+    db.add(
+        ApprovalProgress(
+            proposal_id="migration-approval",
+            status="approved",
+            decision_id="migration-decision",
+        )
+    )
+    db.commit()
+for table in ("approval_proposals", "approval_decisions"):
+    for statement in (f"UPDATE {table} SET id=id", f"DELETE FROM {table}"):
+        try:
+            with engine.begin() as db:
+                db.execute(text(statement))
+        except DBAPIError as error:
+            assert "Approval proposal and decision snapshots are immutable" in str(
+                error.orig
+            )
+        else:
+            raise AssertionError(f"Mutable approval snapshot: {table}")
+try:
+    alembic("downgrade", "da43780ce786")
+except subprocess.CalledProcessError:
+    with engine.connect() as db:
+        assert (
+            db.execute(
+                text(
+                    "SELECT status FROM approval_progress WHERE proposal_id='migration-approval'"
+                )
+            ).scalar_one()
+            == "approved"
+        )
+else:
+    raise AssertionError("Approval history was discarded by rollback")
+# Intentional teardown of synthetic records in the disposable database; no application delete API.
+with engine.begin() as db:
+    db.execute(
+        text("TRUNCATE approval_progress, approval_decisions, approval_proposals")
+    )
+    db.execute(text("DELETE FROM tool_grants WHERE id='migration-approval-grant'"))
+    db.execute(text("DELETE FROM users WHERE id='migration-approval-reviewer'"))
+alembic("downgrade", "da43780ce786")
+with engine.connect() as db:
+    assert not inspect(db).has_table("approval_proposals")
+    assert db.execute(text("SELECT count(*) FROM tools")).scalar_one() == 1
+alembic("upgrade", "head")
+alembic("check")
+
 # Exercise real RAG immutability and fail-closed downgrade in this disposable database only.
 from agentops.models import (
     AgentKnowledgeGrant,

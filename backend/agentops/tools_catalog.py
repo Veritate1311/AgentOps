@@ -13,6 +13,7 @@ from .database import get_db
 from .model_connections import WorkspaceId
 from .models import Agent, Membership, Tool, ToolGrant, ToolTest, ToolVersion, User, Workspace, now
 from .tool_contracts import ToolFields
+from .local_tools import execute_builtin
 
 
 class CreateTool(ToolFields):
@@ -109,6 +110,9 @@ def tool_router(authenticated, audit):
             and tool.kind == "builtin"
             and tool.enabled
             and not approval(tool),
+            "canRequestApproval": role in {"Workspace admin", "Agent developer"}
+            and tool.kind == "builtin"
+            and tool.enabled,
             "approvalRequired": approval(tool),
             "health": "local_builtin" if tool.kind == "builtin" else "not_verified",
             "playgroundInvocationEnabled": False,
@@ -481,7 +485,7 @@ def tool_router(authenticated, audit):
             db.commit()
             raise HTTPException(
                 403,
-                "An enabled, current-version grant for a low/medium-risk built-in is required; sensitive approvals and external invocation are not implemented",
+                "Direct tests require an enabled, current-version grant for a low/medium-risk built-in. Sensitive built-ins use Governance approval; external invocation remains pending.",
             )
 
         def invalid(reason, detail):
@@ -525,11 +529,7 @@ def tool_router(authenticated, audit):
             result = {"id": previous.id, "result": previous.result, "toolVersion": previous.tool_version}
             db.commit()
             return result
-        if tool.configuration["operation"] == "utc_time":
-            result = {"utc": now().isoformat()}
-        else:
-            text = body.arguments["text"]
-            result = {"characters": len(text), "words": len(text.split()), "lines": len(text.splitlines())}
+        result = execute_builtin(tool.configuration["operation"], body.arguments)
         Draft202012Validator(tool.output_schema).validate(result)
         record = ToolTest(
             workspace_id=wid,
