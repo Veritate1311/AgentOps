@@ -198,7 +198,7 @@ class AgentVersion(Base):
     __table_args__ = (
         UniqueConstraint("agent_id", "number", name="uq_agent_version_number"),
         UniqueConstraint("agent_id", "request_key", name="uq_agent_version_request"),
-        CheckConstraint("number >= 1 AND schema_version = 1", name="ck_agent_version_number"),
+        CheckConstraint("number >= 1 AND schema_version IN (1,2)", name="ck_agent_version_number"),
     )
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
     agent_id: Mapped[str] = mapped_column(ForeignKey("agents.id"), index=True)
@@ -247,6 +247,7 @@ class PlaygroundSession(Base):
     agent_id: Mapped[str] = mapped_column(ForeignKey("agents.id"))
     model_id: Mapped[str] = mapped_column(ForeignKey("model_connections.id"))
     title: Mapped[str] = mapped_column(String(120))
+    knowledge_count: Mapped[int] = mapped_column(default=0, server_default="0")
     configuration: Mapped[dict] = mapped_column(JSON)
     request_key: Mapped[str] = mapped_column(String(36))
     creation_fingerprint: Mapped[str] = mapped_column(String(64))
@@ -472,3 +473,53 @@ class KnowledgeIngestion(Base):
     error_code: Mapped[str | None] = mapped_column(String(40))
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AgentKnowledgeGrant(Base):
+    __tablename__ = "agent_knowledge_grants"
+    __table_args__ = (
+        UniqueConstraint("agent_id", "source_id", name="uq_agent_knowledge_grant"),
+        CheckConstraint("revision >= 1", name="ck_agent_knowledge_revision"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"), index=True)
+    agent_id: Mapped[str] = mapped_column(ForeignKey("agents.id"), index=True)
+    source_id: Mapped[str] = mapped_column(ForeignKey("knowledge_sources.id"))
+    enabled: Mapped[bool] = mapped_column(default=True)
+    revision: Mapped[int] = mapped_column(default=1)
+    updated_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class KnowledgeSessionSource(Base):
+    __tablename__ = "knowledge_session_sources"
+    __table_args__ = (
+        UniqueConstraint("session_id", "source_id", name="uq_knowledge_session_source"),
+        CheckConstraint("grant_revision >= 1", name="ck_knowledge_session_grant_revision"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    session_id: Mapped[str] = mapped_column(ForeignKey("playground_sessions.id"), index=True)
+    source_id: Mapped[str] = mapped_column(ForeignKey("knowledge_sources.id"))
+    grant_id: Mapped[str] = mapped_column(ForeignKey("agent_knowledge_grants.id"))
+    grant_revision: Mapped[int] = mapped_column()
+
+
+class KnowledgeSessionRevision(Base):
+    __tablename__ = "knowledge_session_revisions"
+    __table_args__ = (UniqueConstraint("binding_id", "revision_id", name="uq_knowledge_session_revision"),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    binding_id: Mapped[str] = mapped_column(ForeignKey("knowledge_session_sources.id"), index=True)
+    revision_id: Mapped[str] = mapped_column(ForeignKey("knowledge_revisions.id"))
+
+
+class KnowledgeRunEvidence(Base):
+    __tablename__ = "knowledge_run_evidence"
+    __table_args__ = (
+        UniqueConstraint("run_id", "label", name="uq_knowledge_run_label"),
+        UniqueConstraint("run_id", "chunk_id", name="uq_knowledge_run_chunk"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    run_id: Mapped[str] = mapped_column(ForeignKey("playground_runs.id"), index=True)
+    chunk_id: Mapped[str] = mapped_column(ForeignKey("knowledge_chunks.id"))
+    label: Mapped[str] = mapped_column(String(3))
+    score: Mapped[float] = mapped_column()

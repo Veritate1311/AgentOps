@@ -1,6 +1,6 @@
 # Proposed next feature — Knowledge ingestion and retrieval
 
-Status: engineering owner approved backend implementation, verification and push on 21 December 2026. Knowledge UI is a subsequent increment. End-to-end functional testing is deferred until all features are complete; backend and migration checks remain required.
+Status: engineering owner approved backend implementation, verification and push on 21 December 2026. Knowledge UI implementation was authorized and delivered on 22 December 2026; its browser acceptance remains deferred. End-to-end functional testing is deferred until all features are complete; backend and migration checks remain required.
 
 ## Release and outcome
 

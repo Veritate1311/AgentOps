@@ -251,6 +251,170 @@ with engine.connect() as db:
         ).scalar_one()
         == 1
     )
+
+# Exercise real RAG immutability and fail-closed downgrade in this disposable database only.
+from agentops.models import (
+    AgentKnowledgeGrant,
+    AgentVersion,
+    KnowledgeRunEvidence,
+    KnowledgeSessionRevision,
+    KnowledgeSessionSource,
+    ModelConnection,
+    PlaygroundRun,
+    PlaygroundSession,
+)
+
+with DBSession(engine) as db:
+    db.add(
+        ModelConnection(
+            id="migration-rag-model",
+            workspace_id="legacy-workspace",
+            created_by="legacy-user",
+            name="Migration model",
+            normalized_name="migration model",
+            endpoint="https://example.openai.azure.com",
+            deployment="test",
+            request_key="rag-model",
+            creation_fingerprint="fingerprint",
+        )
+    )
+    db.flush()
+    db.add(
+        PlaygroundSession(
+            id="migration-rag-session",
+            workspace_id="legacy-workspace",
+            user_id="legacy-user",
+            agent_id="migration-agent",
+            model_id="migration-rag-model",
+            title="Migration RAG",
+            knowledge_count=1,
+            configuration={},
+            request_key="rag-session",
+            creation_fingerprint="fingerprint",
+        )
+    )
+    db.add(
+        AgentKnowledgeGrant(
+            id="migration-rag-grant",
+            workspace_id="legacy-workspace",
+            agent_id="migration-agent",
+            source_id="migration-source",
+            updated_by="legacy-user",
+        )
+    )
+    db.flush()
+    db.add(
+        KnowledgeSessionSource(
+            id="migration-rag-binding",
+            session_id="migration-rag-session",
+            source_id="migration-source",
+            grant_id="migration-rag-grant",
+            grant_revision=1,
+        )
+    )
+    db.add(
+        PlaygroundRun(
+            id="migration-rag-run",
+            session_id="migration-rag-session",
+            workspace_id="legacy-workspace",
+            user_id="legacy-user",
+            sequence=1,
+            request_key="rag-run",
+            prompt="otter",
+            status="completed",
+        )
+    )
+    db.flush()
+    db.add(
+        KnowledgeSessionRevision(
+            binding_id="migration-rag-binding", revision_id="migration-revision"
+        )
+    )
+    db.add(
+        KnowledgeRunEvidence(
+            run_id="migration-rag-run",
+            chunk_id="migration-chunk",
+            label="K1",
+            score=1.0,
+        )
+    )
+    db.add(
+        AgentVersion(
+            id="migration-rag-version",
+            agent_id="migration-agent",
+            number=2,
+            schema_version=2,
+            snapshot={},
+            note="RAG schema",
+            created_by="legacy-user",
+            request_key="rag-version",
+            request_fingerprint="fingerprint",
+        )
+    )
+    db.commit()
+for table in (
+    "knowledge_session_sources",
+    "knowledge_session_revisions",
+    "knowledge_run_evidence",
+):
+    for statement in (f"UPDATE {table} SET id=id", f"DELETE FROM {table}"):
+        try:
+            with engine.begin() as db:
+                db.execute(text(statement))
+        except DBAPIError as error:
+            assert "Knowledge corpus and evidence are immutable" in str(error.orig)
+        else:
+            raise AssertionError(f"Mutable RAG snapshot: {table}")
+try:
+    alembic("downgrade", "c93267fbd675")
+except subprocess.CalledProcessError:
+    with engine.connect() as db:
+        assert inspect(db).has_table("knowledge_run_evidence")
+        assert (
+            db.execute(
+                text(
+                    "SELECT knowledge_count FROM playground_sessions WHERE id='migration-rag-session'"
+                )
+            ).scalar_one()
+            == 1
+        )
+else:
+    raise AssertionError(
+        "RAG history was downgraded without its authorization controls"
+    )
+# Intentional owner-level teardown of synthetic test fixtures; never an application retention path.
+with engine.begin() as db:
+    db.execute(
+        text(
+            "TRUNCATE knowledge_run_evidence, knowledge_session_revisions, knowledge_session_sources"
+        )
+    )
+    for table, record_id in [
+        ("playground_runs", "migration-rag-run"),
+        ("playground_sessions", "migration-rag-session"),
+        ("model_connections", "migration-rag-model"),
+        ("agent_knowledge_grants", "migration-rag-grant"),
+        ("agent_versions", "migration-rag-version"),
+    ]:
+        db.execute(text(f"DELETE FROM {table} WHERE id=:id"), {"id": record_id})
+alembic("downgrade", "c93267fbd675")
+with engine.connect() as db:
+    assert not inspect(db).has_table("knowledge_run_evidence")
+    assert (
+        db.execute(
+            text("SELECT content FROM knowledge_chunks WHERE id='migration-chunk'")
+        ).scalar_one()
+        == "otter"
+    )
+    assert (
+        db.execute(
+            text("SELECT note FROM agent_versions WHERE id='migration-version'")
+        ).scalar_one()
+        == "Original"
+    )
+alembic("upgrade", "head")
+alembic("check")
+
 alembic("downgrade", "b82156eac564")
 with engine.connect() as db:
     assert not inspect(db).has_table("knowledge_sources")

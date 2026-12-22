@@ -17,7 +17,7 @@ test("module navigation distinguishes planned functionality and keeps account ac
   await page.getByRole("link", { name: "Open workspace", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Platform review", exact: true })).toBeVisible();
   const base = new URL(page.url()).pathname;
-  for (const module of productModules.filter(module => !["models","playground","runs","tools"].includes(module.slug))) {
+  for (const module of productModules.filter(module => !["models","playground","runs","tools","knowledge"].includes(module.slug))) {
     const toggle = page.getByRole("button", { name: "Toggle navigation", exact: true });
     if (await toggle.isVisible() && await toggle.getAttribute("aria-expanded") !== "true") await toggle.click();
     const link = page.getByRole("navigation", { name: "Workspace navigation", exact: true }).getByRole("link", { name: `${module.label} ${module.status}`, exact: true });

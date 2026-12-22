@@ -1,4 +1,14 @@
-export const productModules = [
+type ProductModule = {
+  slug: string;
+  label: string;
+  status: "Available" | "Partial" | "Next" | "Planned";
+  summary: string;
+  capabilities: readonly string[];
+  dependency: string;
+  next: string;
+};
+
+export const productModules: readonly ProductModule[] = [
   {
     slug: "models", label: "Models & Model Management", status: "Available",
     summary: "Manage the model deployments your agents will use.",
@@ -21,11 +31,11 @@ export const productModules = [
     next: "Implement the tool catalog and grants, then introduce a controlled invocation path.",
   },
   {
-    slug: "knowledge", label: "Knowledge", status: "Next",
+    slug: "knowledge", label: "Knowledge", status: "Partial",
     summary: "Manage approved sources for access-aware agent retrieval.",
-    capabilities: ["Sources and document uploads", "Ingestion jobs and failure details", "Source permissions and provenance", "Retrieval testing and agent attachments"],
-    dependency: "Requires approved storage/index services, ingestion and source access controls. No knowledge index is provisioned yet.",
-    next: "Approve the ingestion and retrieval design before connecting storage or an index.",
+    capabilities: ["Sources, permissions and text/Markdown uploads", "Ingestion status and immutable document revisions", "Keyword retrieval and exact source citations", "Versioned agent attachments and authorized Playground RAG"],
+    dependency: "Source access, keyword retrieval and pinned agent RAG are implemented. Live generation requires separately approved model execution.",
+    next: "Add approved semantic/hybrid retrieval, broader document formats and retrieval-quality evaluation.",
   },
   {
     slug: "deployments", label: "Deployments & Versions", status: "Partial",

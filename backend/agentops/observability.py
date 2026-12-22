@@ -12,6 +12,7 @@ from .database import get_db
 from .model_connections import WorkspaceId
 from .models import Agent, Membership, PlaygroundRun, PlaygroundSession, Workspace, now
 from .playground import recover, run_json
+from .knowledge_access import session_visibility
 
 RunStatus = Literal["running", "completed", "failed", "cancelled", "interrupted"]
 
@@ -48,7 +49,7 @@ def observability_router(authenticated, audit):
     router = APIRouter()
 
     def authorize(db, request, user, wid):
-        workspace = db.get(Workspace, wid)
+        workspace = db.scalar(select(Workspace).where(Workspace.id == wid).with_for_update())
         membership = db.scalar(
             select(Membership).where(Membership.workspace_id == wid, Membership.user_id == user.id)
         )
@@ -64,6 +65,7 @@ def observability_router(authenticated, audit):
             PlaygroundRun.user_id == uid,
             PlaygroundSession.workspace_id == wid,
             PlaygroundSession.user_id == uid,
+            session_visibility(),
         ]
 
     @router.get("/api/workspaces/{wid}/runs")
@@ -158,7 +160,7 @@ def observability_router(authenticated, audit):
         if not record:
             raise HTTPException(404, "Run not found")
         run, session = record
-        data = run_json(run)
+        data = run_json(run, db)
         data["usage"] = {
             key: usage_number(run.usage, key) for key in ["inputTokens", "outputTokens", "totalTokens"]
         }

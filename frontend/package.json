@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "tsc --noEmit",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:knowledge": "node --experimental-strip-types --test tests/knowledge-utils.test.mjs"
   },
   "dependencies": {
     "next": "16.5.1",

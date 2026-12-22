@@ -1,6 +1,21 @@
-# Knowledge backend — sources, ingestion, lexical retrieval and citations
+# Knowledge — sources, ingestion, retrieval and citations
 
-The initial R6 backend implements source grants, bounded UTF-8 document ingestion, immutable revisions/chunks, processing history, PostgreSQL full-text retrieval and exact citations. Engineering-owner approval followed the [scope proposal](plans/KNOWLEDGE.md) on 21 December 2026. The Knowledge UI, agent attachments and automatic Playground retrieval are pending.
+The initial R6 backend implements source grants, bounded UTF-8 document ingestion, immutable revisions/chunks, processing history, PostgreSQL full-text retrieval and exact citations. Engineering-owner approval followed the [scope proposal](plans/KNOWLEDGE.md) on 21 December 2026. The Knowledge UI is implemented under owner approval on 22 December 2026. Versioned agent attachments and bounded lexical Playground RAG are implemented (see [agent knowledge](AGENT_KNOWLEDGE.md)); browser/E2E acceptance is deferred.
+
+## User interface
+
+Open Knowledge from workspace navigation. Admins can create a source; the source creator receives contributor access. A source opens Overview, Documents and Test retrieval when content is permitted, and Permissions/Settings for workspace Admins. Metadata-only administration does not automatically reveal source content.
+
+- **Documents:** upload a UTF-8 .txt/.md file, browse paginated document records and open the document history page. Review recorded ingestion results, select immutable revisions and open exact chunk citations. Contributors can reprocess the successful revision or upload replacement text. Failed and processing attempts remain distinct from a successful current index.
+- **Permissions:** choose an active workspace member, inspect their current source grant and save/revoke reader or contributor access. Existing grants are looked up across all pages; changing a grant uses its saved revision. Inactive members' existing grants can be revoked.
+- **Settings:** edit source identity/description and enablement with revision conflict checks. Disabling/revoking prompts for confirmation. Unsaved source settings prompt before switching source sections, reloading the source, following ordinary links or closing/reloading the browser page. Browser history behavior and full navigation acceptance remain for deferred browser testing.
+- **Test retrieval:** submit bounded keywords and open returned source citations. Documents, snippets and citations render as plain text. A citation view checks current access and identifies historical revisions.
+
+UI paths are `/workspaces/{workspace_id}/knowledge`, `/knowledge/{source_id}` beneath that workspace, and source-relative `/documents/{document_id}` or `/citations/{chunk_id}`. Source/document/grant catalogs are paginated. Refresh controls explicitly reload status and access; there is no live revocation push into an already displayed response.
+
+Upload/reindex/source-creation requests reuse their UUID for the same payload after a transport failure. Request fingerprints and file content are kept only in component memory; the UI does not put document content into browser storage. Failed reads clear their previous data, route changes discard stale responses and separate workspace/source pages remount their local state. Request/field validation is also enforced by the backend.
+
+Run frontend unit checks with `npm run test:knowledge --prefix frontend` and the production check with `npm run build --prefix frontend`. See [UI implementation verification](evidence/knowledge/ui-verification.md). The UI is code-verified; no browser/visual or end-to-end acceptance is claimed.
 
 ## Access model
 
@@ -66,6 +81,6 @@ Audits record safe action/resource IDs, decisions, revisions and result counts. 
 
 ## Coverage and outstanding work
 
-This is partial evidence for FR-KB-01/02/03/04 and NFR-DATA-02: source controls, ingestion status, versioned extraction/chunk/index processing and manual authorized retrieval with provenance. Embeddings, hybrid retrieval/evaluation (FR-KB-05), PDF/DOCX, connectors, source retention/deletion, UI, agent/version attachments and native answer generation with citations remain pending. It does not complete full R6 or claim approval of pgvector/Azure AI Search.
+This is partial evidence for FR-KB-01/02/03/04 and NFR-DATA-02: source controls, ingestion status, versioned extraction/chunk/index processing and manual authorized retrieval with provenance; [agent knowledge](AGENT_KNOWLEDGE.md) extends this with pinned native retrieval and recorded references. Embeddings, hybrid retrieval/evaluation (FR-KB-05), PDF/DOCX, connectors, source retention/deletion and live-provider grounding evaluation remain pending. It does not complete full R6 or claim approval of pgvector/Azure AI Search.
 
 See [verification evidence](evidence/knowledge/verification.md) and [remaining work](plans/REMAINING_WORK.md). The owner has deferred end-to-end functional testing until features are complete. The workflow change making browser tests manual opt-in is preserved on the local feature/ci-defer-e2e branch; publishing it requires a credential allowed to modify workflows. This backend push uses [skip ci], so all Actions checks are skipped for this push. Backend/migration/build checks passed locally; the existing remote workflow still includes browser tests.
