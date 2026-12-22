@@ -2,7 +2,7 @@
 
 An internal AI Agent Operations Control Plane, delivered through R1–R10. Agent creation is configuration-based; the full product includes native/BYO registry, execution, deployment, tracing, evaluations, governance and cost control.
 
-**Current development:** R6 agent knowledge attachments and bounded lexical RAG — Admin capabilities, versioned bindings, pinned corpus sessions and live-authorized citations. Existing Knowledge UI/backend supports source permissions, uploads/history, keyword retrieval and exact citations. See [agent knowledge](docs/AGENT_KNOWLEDGE.md) and [verification](docs/evidence/agent-knowledge/verification.md). Paid execution remains disabled by default; browser/E2E acceptance and audit presentation stay deferred.
+**Current development:** initial R5 Governance approvals — exact-action review, separate reviewer, expiry and one-time resume for the two existing local built-ins. See [Governance](docs/GOVERNANCE.md) and [verification](docs/evidence/governance/verification.md). Knowledge UI and version-pinned lexical RAG are implemented; see [agent knowledge](docs/AGENT_KNOWLEDGE.md). Paid execution remains disabled by default; browser/E2E acceptance and audit presentation stay deferred.
 
 ## Run locally
 

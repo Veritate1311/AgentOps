@@ -26,6 +26,7 @@ from .agents import agent_router
 from .model_connections import model_router
 from .playground import playground_router
 from .observability import observability_router
+from .governance import governance_router
 from .agent_knowledge import agent_knowledge_router
 from .knowledge import knowledge_router
 from .tools_catalog import tool_router
@@ -455,3 +456,5 @@ app.include_router(tool_router(authenticated, audit))
 app.include_router(knowledge_router(authenticated, audit))
 
 app.include_router(agent_knowledge_router(authenticated, audit))
+
+app.include_router(governance_router(authenticated, audit))

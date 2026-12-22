@@ -37,7 +37,7 @@ The AWS repository explicitly says it is a sample, not intended for production u
 | Deployments & Versions | Deployments; agent Versions tab retained | LangSmith | DP/R7 and RG immutable versions; a saved configuration is not a deployed release |
 | Observability & Runs | Runs | Phoenix / Langfuse | OB/R4; instrumented runs, traces/spans and diagnostics; Phoenix adapter not implemented |
 | Evaluations | Evaluations | Opik | EV/R8; versioned datasets, evaluator definitions and experiment runs not implemented |
-| Governance & Approvals | Governance | Agent 365 / AWS AGP | GV/R5; execution mediation and exact-action approvals needed before enforcement claims |
+| Governance & Approvals | Governance | Agent 365 / AWS AGP | GV/R5; manual exact-action approval and one-time local built-in resume implemented; external/runtime mediation and broader policies pending |
 | Cost & Usage | Same label | Phoenix / Langfuse | CU/R8; recorded usage + versioned price metadata; estimates distinct from invoices |
 | Audit Logs | Deferred by owner | Audience-specific design later | FR-PF-04/06 recording remains; present categories/filters/audience postponed |
 | Administration | Existing profile-menu workspace settings/members | Agent 365 | Keep contextual settings in profile menu; separate platform-admin area requires approved global-admin scope |

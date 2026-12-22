@@ -523,3 +523,66 @@ class KnowledgeRunEvidence(Base):
     chunk_id: Mapped[str] = mapped_column(ForeignKey("knowledge_chunks.id"))
     label: Mapped[str] = mapped_column(String(3))
     score: Mapped[float] = mapped_column()
+
+
+class ApprovalProposal(Base):
+    __tablename__ = "approval_proposals"
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "requester_id", "request_key", name="uq_approval_proposal_request"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"), index=True)
+    requester_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    agent_id: Mapped[str] = mapped_column(ForeignKey("agents.id"))
+    agent_revision: Mapped[int] = mapped_column()
+    agent_name: Mapped[str] = mapped_column(String(100))
+    tool_id: Mapped[str] = mapped_column(ForeignKey("tools.id"))
+    tool_version_id: Mapped[str] = mapped_column(ForeignKey("tool_versions.id"))
+    tool_version: Mapped[int] = mapped_column()
+    tool_name: Mapped[str] = mapped_column(String(100))
+    grant_id: Mapped[str] = mapped_column(ForeignKey("tool_grants.id"))
+    grant_revision: Mapped[int] = mapped_column()
+    max_argument_bytes: Mapped[int] = mapped_column()
+    arguments: Mapped[dict] = mapped_column(JSON)
+    policy_version: Mapped[str] = mapped_column(String(40))
+    action_fingerprint: Mapped[str] = mapped_column(String(64))
+    creation_fingerprint: Mapped[str] = mapped_column(String(64))
+    request_key: Mapped[str] = mapped_column(String(36))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class ApprovalDecision(Base):
+    __tablename__ = "approval_decisions"
+    __table_args__ = (
+        UniqueConstraint("proposal_id", name="uq_approval_decision"),
+        CheckConstraint("decision IN ('approve','reject')", name="ck_approval_decision"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    proposal_id: Mapped[str] = mapped_column(ForeignKey("approval_proposals.id"))
+    reviewer_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    decision: Mapped[str] = mapped_column(String(10))
+    reason: Mapped[str] = mapped_column(String(500), default="")
+    request_key: Mapped[str] = mapped_column(String(36))
+    fingerprint: Mapped[str] = mapped_column(String(64))
+    action_fingerprint: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class ApprovalProgress(Base):
+    __tablename__ = "approval_progress"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('pending','approved','rejected','expired','cancelled','invalidated','completed','failed') AND revision >= 1",
+            name="ck_approval_progress",
+        ),
+    )
+    proposal_id: Mapped[str] = mapped_column(ForeignKey("approval_proposals.id"), primary_key=True)
+    status: Mapped[str] = mapped_column(String(20), default="pending")
+    revision: Mapped[int] = mapped_column(default=1)
+    decision_id: Mapped[str | None] = mapped_column(ForeignKey("approval_decisions.id"))
+    resume_request_key: Mapped[str | None] = mapped_column(String(36))
+    resume_fingerprint: Mapped[str | None] = mapped_column(String(64))
+    result: Mapped[dict | None] = mapped_column(JSON)
+    error_code: Mapped[str | None] = mapped_column(String(40))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
